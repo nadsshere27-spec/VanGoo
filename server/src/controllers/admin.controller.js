@@ -1,0 +1,66 @@
+// Admin setup: universities, vehicles, students and drivers
+import mongoose from 'mongoose';
+import Company from '../models/Company.js';
+import DriverProfile from '../models/DriverProfile.js';
+import StudentProfile from '../models/StudentProfile.js';
+import University from '../models/University.js';
+import User from '../models/User.js';
+import { audit } from '../services/audit.service.js';
+import { ApiError } from '../utils/ApiError.js';
+import { hashPassword } from '../utils/password.js';
+import { buildUsername } from '../utils/username.js';
+
+// Lists only the admin's own company records
+export const list = (Model, populate = '') => async (req, res) => {
+  const items = await Model.find({ companyId: req.user.companyId }).populate(populate, 'name username status');
+  res.json({ items });
+};
+
+// Saves only the allowed fields; the company always comes from the session
+export const create = (Model, fields) => async (req, res) => {
+  const data = Object.fromEntries(fields.map((field) => [field, req.body?.[field]]));
+  const item = await Model.create({ ...data, companyId: req.user.companyId });
+  await audit(req.user, 'create', item);
+  res.status(201).json({ item });
+};
+
+// Creates the login and the profile together, or neither
+async function createAccount(req, res, role, Profile, details) {
+  const { name, username, password } = req.body ?? {};
+  if (typeof password !== 'string' || password.length < 8 || Buffer.byteLength(password) > 72) {
+    throw new ApiError(400, 'Password must be 8 to 72 characters');
+  }
+
+  const company = await Company.findById(req.user.companyId);
+  let fullUsername;
+  try {
+    fullUsername = buildUsername(company.code, username);
+  } catch (err) {
+    throw new ApiError(400, err.message);
+  }
+
+  const passwordHash = await hashPassword(password);
+  const companyId = company._id;
+
+  await mongoose.connection.transaction(async (session) => {
+    const [user] = await User.create([{ companyId, name, username: fullUsername, passwordHash, role }], {
+      session,
+    });
+    await Profile.create([{ ...details, companyId, userId: user._id }], { session });
+    await audit(req.user, 'create', user, session);
+  });
+
+  res.status(201).json({ username: fullUsername });
+}
+
+export async function createStudent(req, res) {
+  const { universityId, contactNumber, email, homeAddress, landmark } = req.body ?? {};
+  if (!(await University.exists({ _id: universityId, companyId: req.user.companyId, isActive: true }))) {
+    throw new ApiError(400, 'Choose a university');
+  }
+  const details = { universityId, contactNumber, email, homeAddress, landmark };
+  await createAccount(req, res, 'student', StudentProfile, details);
+}
+
+export const createDriver = (req, res) =>
+  createAccount(req, res, 'driver', DriverProfile, { contactNumber: req.body?.contactNumber });

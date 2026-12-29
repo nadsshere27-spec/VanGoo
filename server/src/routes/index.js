@@ -1,10 +1,14 @@
 // Collects every API route
 import { Router } from 'express';
+import adminRoutes from './admin.routes.js';
 import authRoutes from './auth.routes.js';
+import { requireAuth } from '../middleware/auth.js';
+import { requireRole } from '../middleware/role.js';
 
 const router = Router();
 
 router.get('/health', (req, res) => res.json({ status: 'ok' }));
 router.use('/auth', authRoutes);
+router.use('/admin', requireAuth, requireRole('admin'), adminRoutes);
 
 export default router;
