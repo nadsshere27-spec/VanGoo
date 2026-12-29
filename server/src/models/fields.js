@@ -7,3 +7,4 @@ export const ref = (model, required = true) => ({
   required,
 });
 export const text = { type: String, required: true, trim: true };
+export const direction = { type: String, enum: ['to_university', 'from_university'], required: true };
