@@ -1,6 +1,7 @@
 // All visible words in both languages
 export const text = {
   en: {
+    messages: 'Messages', noMessages: 'No new messages.', myWeek: 'My next 7 days', change: 'Change', noRide: 'No ride', usual: 'Back to my usual van', changed: 'Changed for this day', locked: 'Locked. Changes close the evening before at', askWeekly: 'Make this your van for every week?', tellAdmin: 'Something wrong? Message the admin', send: 'Send', sent: 'Sent to the admin.', waitReply: 'You already have 5 open messages.',
     mySlots: 'My van', pickTime: 'Choose a time', seatsLeft: 'seats left', yourSlot: 'Your slot', askJoin: 'Take this seat for every week? Only the admin can change it later.', noSlots: 'No seats are available. Please contact the admin.', slotTaken: 'That seat could not be booked. Choose again.',
     area: 'Area', giveVan: 'Give a van',
     trips: 'Trips', addTrip: 'Add trip', noTrips: 'No trips yet. Add the first one.', direction: 'Direction',
@@ -21,6 +22,7 @@ export const text = {
     fail: 'Could not reach VanGoo. Check the connection and try again.',
   },
   ur: {
+    messages: 'پیغامات', noMessages: 'کوئی نیا پیغام نہیں۔', myWeek: 'اگلے 7 دن', change: 'تبدیل کریں', noRide: 'سواری نہیں', usual: 'میری معمول کی وین', changed: 'اس دن کے لیے تبدیل', locked: 'بند ہے۔ تبدیلی ایک شام پہلے اس وقت بند ہوتی ہے', askWeekly: 'کیا ہر ہفتے یہی وین رکھنی ہے؟', tellAdmin: 'کچھ غلط ہے؟ ایڈمن کو پیغام بھیجیں', send: 'بھیجیں', sent: 'ایڈمن کو بھیج دیا گیا۔', waitReply: 'آپ کے 5 پیغام پہلے ہی باقی ہیں۔',
     mySlots: 'میری وین', pickTime: 'وقت چنیں', seatsLeft: 'سیٹیں باقی', yourSlot: 'آپ کا سلاٹ', askJoin: 'کیا ہر ہفتے کے لیے یہ سیٹ لینی ہے؟ بعد میں صرف ایڈمن بدل سکتا ہے۔', noSlots: 'کوئی سیٹ خالی نہیں۔ ایڈمن سے رابطہ کریں۔', slotTaken: 'سیٹ بک نہیں ہو سکی۔ دوبارہ چنیں۔',
     area: 'علاقہ', giveVan: 'وین دیں',
     trips: 'ٹرپس', addTrip: 'ٹرپ شامل کریں', noTrips: 'ابھی کوئی ٹرپ نہیں۔ پہلا ٹرپ بنائیں۔', direction: 'سمت',

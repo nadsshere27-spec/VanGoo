@@ -1,0 +1,35 @@
+/* Student home: sections, week strip and the night sparkle */
+.me { position: relative; width: min(100% - 24px, 760px); margin: 0 auto 40px; display: grid; gap: 20px; text-align: start; }
+.me > * { min-width: 0; }
+.card { position: relative; border: 2px solid #0F2A31; border-radius: 24px; padding: 20px; }
+.hero { background: #0F2A31; color: #FFF6E4; border-bottom: 10px dashed #F4B72B; }
+.hero h1 { margin: 8px 0; }
+.avatar { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: #F4B72B; color: #0F2A31; font-size: 2rem; font-weight: 800; border: 4px solid #E94A82; }
+.hero dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid rgb(255 246 228 / .2); }
+.hero dd { margin: 0; font-weight: 700; }
+.week { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
+.week button { position: relative; flex: 1; min-width: 68px; display: grid; justify-items: center; background: none; border: 1px solid currentColor; border-radius: 16px; color: inherit; padding: 8px 4px; }
+.week button[aria-pressed='true'] { color: #0F2A31; }
+.week i { position: absolute; inset: 0; border-radius: 15px; background: #F4B72B; }
+.week span, .week b, .week small { position: relative; }
+.ride { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 2px dashed #F4B72B; }
+.ride > svg { font-size: 2rem; }
+.ride div { flex: 1; display: grid; }
+.ride em { color: #E94A82; font-style: normal; }
+.option { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; margin-top: 8px; padding: 12px; background: none; color: inherit; border: 2px solid currentColor; border-radius: 14px; }
+.option span { margin-inline-start: auto; }
+.me textarea { box-sizing: border-box; width: 100%; font: inherit; border-radius: 12px; padding: 10px; background: transparent; color: inherit; border: 2px solid currentColor; margin-bottom: 8px; }
+.fee { display: flex; flex-wrap: wrap; gap: 12px; padding-inline-start: 12px; border-inline-start: 6px solid #F4B72B; }
+.fee.paid { border-color: #87D9B5; } .fee.overdue { border-color: #E94A82; }
+.sparkles { position: fixed; inset: 0; pointer-events: none; display: none; }
+.sparkles i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #FFE9A8; box-shadow: 0 0 8px 2px #F4B72B; }
+[data-theme='dark'] .sparkles { display: block; }
+[data-theme='dark'] .card { border-color: #FFD666; box-shadow: 0 0 14px rgb(255 201 74 / .5), inset 0 0 8px rgb(255 201 74 / .15); }
+@media (prefers-reduced-motion: no-preference) {
+  .sparkles i { animation: twinkle 3s ease-in-out infinite; }
+  [data-theme='dark'] .card { animation: lights 3s ease-in-out infinite alternate; }
+  .option, .week button { transition: translate .15s; }
+  .option:hover, .week button:hover { translate: 0 -3px; }
+}
+@keyframes twinkle { 0%, 100% { opacity: .1; scale: .5; } 50% { opacity: 1; scale: 1.3; } }
+@keyframes lights { to { border-color: #E94A82; box-shadow: 0 0 20px rgb(233 74 130 / .55); } }

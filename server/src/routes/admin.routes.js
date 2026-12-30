@@ -2,6 +2,7 @@
 import { Router } from 'express';
 import { create, createDriver, createStudent, list, remove, update, updateAccount, createFee, updateFee, listFees } from '../controllers/admin.controller.js';
 import { addRider, autoRider, createTrip, listTrips, removeRider, saveOrder, setTripActive } from '../controllers/trip.controller.js';
+import { closeMessage, listMessages } from '../controllers/message.controller.js';
 import DriverProfile from '../models/DriverProfile.js';
 import FeeRecord from '../models/FeeRecord.js';
 import StudentProfile from '../models/StudentProfile.js';
@@ -32,5 +33,8 @@ router.patch('/trips/:id', setTripActive);
 router.post('/trips/:id/riders', addRider);
 router.delete('/trips/:id/riders/:studentId', removeRider);
 router.put('/trips/:id/order', saveOrder);
+
+router.get('/messages', listMessages);
+router.patch('/messages/:id', closeMessage);
 
 export default router;

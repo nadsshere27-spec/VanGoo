@@ -2,6 +2,7 @@
 import mongoose from 'mongoose';
 import DriverProfile from '../models/DriverProfile.js';
 import PickupOrder from '../models/PickupOrder.js';
+import ScheduleException from '../models/ScheduleException.js';
 import Route from '../models/Route.js';
 import StudentProfile from '../models/StudentProfile.js';
 import Trip from '../models/Trip.js';
@@ -80,7 +81,8 @@ export async function setTripActive(req, res) {
 }
 
 // Puts a student on the trip for all its days, at the end of the pickup order
-export async function assign(admin, trip, studentId) {
+// keep: dates past the cutoff; passing it allows moving from another van
+export async function assign(admin, trip, studentId, keep) {
   const { companyId } = admin;
   if (!trip.isActive) throw new ApiError(400, 'Trip is inactive');
   if (!(await User.exists({ _id: studentId, companyId, role: 'student', status: 'active' }))) {
@@ -95,6 +97,20 @@ export async function assign(admin, trip, studentId) {
     const week =
       (await WeeklySchedule.findOne({ companyId, studentId }).session(session)) ??
       new WeeklySchedule({ companyId, studentId, days: [] });
+    if (keep) {
+      const old = week.days.map((d) => d[field]).filter(Boolean);
+      // Locked dates keep the van they already had
+      for (const date of keep) {
+        const before = week.days.find((d) => d.day === new Date(date).getUTCDay())?.[field] ?? null;
+        await ScheduleException.updateOne(
+          { companyId, studentId, date, direction: trip.direction },
+          { $setOnInsert: { tripId: before } },
+          { upsert: true, session }
+        );
+      }
+      week.days.forEach((d) => { d[field] = undefined; });
+      await PickupOrder.updateMany({ companyId, tripId: { $in: old } }, { $pull: { stops: { studentId } } }, { session });
+    }
     for (const day of trip.operatingDays) {
       let entry = week.days.find((d) => d.day === day);
       // A student is never moved silently (ASG-02)
