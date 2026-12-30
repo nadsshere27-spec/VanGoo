@@ -2,11 +2,13 @@
 import mongoose from 'mongoose';
 import Company from '../models/Company.js';
 import DriverProfile from '../models/DriverProfile.js';
+import FeeRecord from '../models/FeeRecord.js';
 import StudentProfile from '../models/StudentProfile.js';
 import University from '../models/University.js';
 import User from '../models/User.js';
 import { audit } from '../services/audit.service.js';
 import { ApiError } from '../utils/ApiError.js';
+import { DATE_PATTERN } from '../utils/time.js';
 import { hashPassword } from '../utils/password.js';
 import { buildUsername } from '../utils/username.js';
 
@@ -41,7 +43,7 @@ export const setActive = (Model) => async (req, res) => {
 };
 
 // Creates the login and the profile together, or neither
-async function createAccount(req, res, role, Profile, details) {
+async function createAccount(req, res, role, Profile, details, extra) {
   const { name, username, password } = req.body ?? {};
   if (typeof password !== 'string' || password.length < 8 || Buffer.byteLength(password) > 72) {
     throw new ApiError(400, 'Password must be 8 to 72 characters');
@@ -64,6 +66,7 @@ async function createAccount(req, res, role, Profile, details) {
     });
     await Profile.create([{ ...details, companyId, userId: user._id }], { session });
     await audit(req.user, 'create', user, session);
+    await extra?.(user, session);
   });
 
   res.status(201).json({ username: fullUsername });
@@ -75,7 +78,20 @@ export async function createStudent(req, res) {
     throw new ApiError(400, 'Choose a university');
   }
   const details = { universityId, contactNumber, email, homeAddress, landmark };
-  await createAccount(req, res, 'student', StudentProfile, details);
+  const { feeAmount, dueDate } = req.body;
+  const amount = Number(feeAmount);
+  if (!String(feeAmount ?? '').trim() || !(amount >= 0) || !DATE_PATTERN.test(dueDate)) {
+    throw new ApiError(400, 'Enter the fee amount and due date');
+  }
+  // The first fee is saved with the account, so neither can exist without the other
+  await createAccount(req, res, 'student', StudentProfile, details, async (user, session) => {
+    const record = {
+      companyId: user.companyId, studentId: user._id, period: dueDate.slice(0, 7),
+      amount, dueDate, updatedBy: req.user._id,
+    };
+    const [fee] = await FeeRecord.create([record], { session });
+    await audit(req.user, 'create', fee, session);
+  });
 }
 
 export const createDriver = (req, res) =>

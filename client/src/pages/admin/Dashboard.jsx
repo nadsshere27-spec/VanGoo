@@ -5,13 +5,15 @@ import { ArrowRight, GraduationCap, SignOut, SteeringWheel, Student, Van } from 
 import { api } from '../../api.js';
 import Universities from './Universities.jsx';
 import Vehicles from './Vehicles.jsx';
+import Drivers from './Drivers.jsx';
+import Students from './Students.jsx';
 
 // "ready" marks the pages that are built; the others are shown but cannot be opened yet
 const sections = [
   { key: 'unis', path: 'universities', Icon: GraduationCap, color: '#F4B72B', ready: true },
   { key: 'vehicles', path: 'vehicles', Icon: Van, color: '#87D9B5', ready: true },
-  { key: 'drivers', path: 'drivers', Icon: SteeringWheel, color: '#FFC2D4' },
-  { key: 'students', path: 'students', Icon: Student, color: '#E94A82' },
+  { key: 'drivers', path: 'drivers', Icon: SteeringWheel, color: '#FFC2D4', ready: true },
+  { key: 'students', path: 'students', Icon: Student, color: '#E94A82', ready: true },
 ];
 
 export default function Dashboard({ t, user, onLogout, onExpired }) {
@@ -45,6 +47,20 @@ export default function Dashboard({ t, user, onLogout, onExpired }) {
     <>
       <a className="back" href="#">{t.back}</a>
       <Vehicles t={t} onExpired={onExpired} />
+    </>
+  );
+
+  if (page === 'drivers') return (
+    <>
+      <a className="back" href="#">{t.back}</a>
+      <Drivers t={t} onExpired={onExpired} />
+    </>
+  );
+
+  if (page === 'students') return (
+    <>
+      <a className="back" href="#">{t.back}</a>
+      <Students t={t} onExpired={onExpired} />
     </>
   );
 

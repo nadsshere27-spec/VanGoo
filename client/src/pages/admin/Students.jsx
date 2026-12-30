@@ -1,0 +1,113 @@
+// Admin screen: create a student's profile, login and first fee in one step
+import { useEffect, useState } from 'react';
+import { motion, MotionConfig } from 'motion/react';
+import { Plus, Student } from '@phosphor-icons/react';
+import { addStudent, listFees, listStudents } from '../../api/students.js';
+import { listUniversities } from '../../api/universities.js';
+
+// name, label, extra input settings
+const inputs = [
+  ['name', 'fullName', { required: true, maxLength: 80 }],
+  ['contactNumber', 'phone', { required: true, type: 'tel', dir: 'ltr' }],
+  ['email', 'email', { type: 'email', dir: 'ltr' }],
+  ['homeAddress', 'homeAddress', { required: true, maxLength: 200 }],
+  ['landmark', 'landmark', { maxLength: 100 }],
+  ['feeAmount', 'fee', { required: true, type: 'number', min: 0, step: 1, dir: 'ltr' }],
+  ['dueDate', 'dueDate', { required: true, type: 'date' }],
+  ['username', 'username', { required: true, pattern: '[A-Za-z0-9_]{3,30}', autoCapitalize: 'none', dir: 'ltr' }],
+  ['password', 'tempPassword', { required: true, minLength: 8, maxLength: 72, dir: 'ltr' }],
+];
+
+export default function Students({ t, onExpired }) {
+  const [data, setData] = useState(null); // students, universities and fees
+  const [error, setError] = useState('');
+  const [created, setCreated] = useState(null); // login details, shown once
+  const [busy, setBusy] = useState(false);
+
+  function fail(err) {
+    if (err.status === 401) return onExpired();
+    setError(err.status === 409 ? 'userTaken' : err.status === 400 ? 'studentMissing' : 'fail');
+  }
+
+  function load() {
+    Promise.all([listStudents(), listUniversities(), listFees()])
+      .then(([s, u, f]) => setData({ students: s.items, unis: u.items, fees: f.items }))
+      .catch(fail);
+  }
+  useEffect(load, []);
+
+  async function submit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const values = Object.fromEntries(new FormData(form));
+    setBusy(true); // stops a double tap from sending twice
+    setError('');
+    setCreated(null);
+    try {
+      const { username } = await addStudent(values);
+      setCreated({ username, password: values.password });
+      form.reset();
+      load();
+    } catch (err) {
+      fail(err);
+    }
+    setBusy(false);
+  }
+
+  const uniName = (id) => data.unis.find((u) => u._id === id)?.name;
+  // The newest month's fee for one student
+  const feeOf = (id) => data.fees.filter((f) => f.studentId === id).sort((a, b) => b.period.localeCompare(a.period))[0];
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="unis">
+        <div className="panel">
+          <h2><Student weight="duotone" /> {t.students}</h2>
+          <p>{t.studentHint}</p>
+          <form onSubmit={submit} autoComplete="off">
+            <label>{t.university}
+              <select name="universityId" required defaultValue="">
+                <option value="" disabled>{t.choose}</option>
+                {data?.unis.filter((u) => u.isActive).map((u) => <option key={u._id} value={u._id}>{u.name}</option>)}
+              </select>
+            </label>
+            {inputs.map(([name, label, settings]) => (
+              <label key={name}>{t[label]}<input name={name} {...settings} /></label>
+            ))}
+            <button className="main" disabled={busy}><Plus weight="bold" /> {busy ? t.wait : t.addStudent}</button>
+          </form>
+          {error && <p className="error" role="alert">{t[error]}</p>}
+          {created && (
+            <motion.div role="status" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+              <p>{t.shareStudent}</p>
+              <p dir="ltr"><b>{created.username}</b> / <b>{created.password}</b></p>
+              <button className="link" onClick={() => setCreated(null)}>{t.done}</button>
+            </motion.div>
+          )}
+        </div>
+
+        <div>
+          {!data && !error && <p>{t.loading}</p>}
+          {!data && error && <button className="link" onClick={load}>{t.retry}</button>}
+          {data?.students.length === 0 && <p>{t.noStudents}</p>}
+          <ul className="list">
+            {data?.students.map((s) => {
+              const fee = feeOf(s.userId?._id);
+              return (
+                <motion.li key={s._id} layout initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }}
+                  className={s.userId?.username === created?.username ? 'new' : ''}>
+                  <Student weight="duotone" />
+                  <b>{s.userId?.name}</b>
+                  <span>
+                    <bdi>{s.userId?.username}</bdi> · {uniName(s.universityId)} · {s.homeAddress} ·{' '}
+                    {fee ? <><bdi>PKR {fee.amount}</bdi> ({t[fee.status]})</> : t.noFee}
+                  </span>
+                </motion.li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+    </MotionConfig>
+  );
+}
