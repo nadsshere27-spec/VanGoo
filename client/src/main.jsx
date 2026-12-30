@@ -1,18 +1,27 @@
 // App shell: language, horn setting and which screen is shown
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { SpeakerHigh, SpeakerSlash } from '@phosphor-icons/react';
+import { SpeakerHigh, SpeakerSlash, Sun, Moon } from '@phosphor-icons/react';
 import Van from './Van.jsx';
 import { Login, ChangePassword } from './Forms.jsx';
 import { api } from './api.js';
 import { text } from './text.js';
 import './styles.css';
+import './dark.css'; // must stay after styles.css so it can override it
 
 // Saved choices are optional, so storage errors are ignored
 const load = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
 const save = (key, value) => { try { localStorage.setItem(key, value); } catch { /* not saved */ } };
 
+// A saved choice wins; on the first visit the device setting decides
+const firstTheme = () => {
+  const saved = load('theme');
+  if (saved === 'dark' || saved === 'light') return saved;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+};
+
 function App() {
+  const [theme, setTheme] = useState(firstTheme);
   const [lang, setLang] = useState(load('lang') === 'ur' ? 'ur' : 'en');
   const [muted, setMuted] = useState(load('muted') === 'yes');
   const [role, setRole] = useState(null);
@@ -24,6 +33,8 @@ function App() {
     document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
     save('lang', lang);
   }, [lang]);
+  // Set before the screen is drawn, so dark mode does not flash light first
+  useLayoutEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   useEffect(() => save('muted', muted ? 'yes' : 'no'), [muted]);
   // Keeps a logged-in person logged in after a page refresh
   useEffect(() => { api('me').then((d) => setUser(d.user)).catch(() => {}); }, []);
@@ -32,6 +43,13 @@ function App() {
     try { await api('logout', null, 'POST'); } catch (err) { if (err.status !== 401) return alert(t.fail); }
     setUser(null);
     setRole(null);
+  }
+
+  // Saved only on a tap, so an untouched app keeps following the device
+  function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    save('theme', next);
   }
 
   let screen;
@@ -55,6 +73,9 @@ function App() {
         <div>
           <button className="pill" onClick={() => setMuted(!muted)} aria-label={muted ? t.unmute : t.mute}>
             {muted ? <SpeakerSlash /> : <SpeakerHigh />}
+          </button>
+          <button className="pill" onClick={toggleTheme} aria-label={theme === 'dark' ? t.light : t.dark}>
+            {theme === 'dark' ? <Sun /> : <Moon />}
           </button>
           <button className="pill" onClick={() => setLang(lang === 'en' ? 'ur' : 'en')}>{t.other}</button>
         </div>

@@ -1,0 +1,36 @@
+/* Night colours. --ink is the text colour and --cream the page colour, so they swap */
+.night { display: none; }
+.van > svg { overflow: visible; } /* lets the headlight beam reach past the van */
+
+:root[data-theme='dark'] { --ink: #FFF6E4; --cream: #0F2A31; color-scheme: dark; }
+[data-theme='dark'] .night { display: inline; }
+[data-theme='dark'] input { background: #16414A; }
+
+/* A few still stars, on the welcome screen only */
+[data-theme='dark'] body:has(.road) {
+  background-image:
+    radial-gradient(circle at 8% 24%, #FFF6E4 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 19% 46%, #FFF6E4 0 1px, transparent 2px),
+    radial-gradient(circle at 31% 13%, #FFF6E4 0 1px, transparent 2px),
+    radial-gradient(circle at 72% 11%, #FFF6E4 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 84% 38%, #FFF6E4 0 1px, transparent 2px),
+    radial-gradient(circle at 93% 20%, #FFF6E4 0 1.5px, transparent 2.5px);
+}
+
+/* Lighter teal road */
+[data-theme='dark'] .road { background-image: linear-gradient(transparent 87%, #2A6570 87%); }
+
+/* Lit windows: warm light with one soft halo; the van keeps its poster colours */
+[data-theme='dark'] .window {
+  background: radial-gradient(circle, #FFF6D6 30%, #FFE29A);
+  color: #0F2A31;
+  border: 3px solid #0F2A31;
+  box-shadow: 0 0 14px 4px rgb(255 240 191 / .8), 0 0 30px 6px rgb(255 224 138 / .3);
+}
+[data-theme='dark'] .window:is(:hover, :focus-visible, .on) {
+  box-shadow: 0 0 0 4px var(--pink), 0 0 22px 8px rgb(255 240 191 / .8);
+}
+
+/* Tail light and roof bar glow too */
+[data-theme='dark'] .night rect { filter: drop-shadow(0 0 4px #FF4D6D); }
+[data-theme='dark'] .van [fill='#FFC2D4'] { filter: drop-shadow(0 0 4px #FFC2D4) drop-shadow(0 0 12px #E94A82); }

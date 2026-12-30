@@ -48,6 +48,18 @@ export default function Van({ t, rtl, muted, onPick }) {
           {[273, 531].map((x) => (
             <g key={x}><circle cx={x} cy="337" r="27" fill={ink} stroke={cream} strokeWidth="3" /><circle cx={x} cy="337" r="10" fill={cream} /></g>
           ))}
+          {/* Shown only in dark mode; being inside the SVG, it moves and mirrors with the van */}
+          <g className="night">
+            <defs>
+              <linearGradient id="beam">
+                <stop offset="0" stopColor="#FFE08A" stopOpacity=".7" />
+                <stop offset="1" stopColor="#FFE08A" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path d="M624 292L770 262V352L624 312Z" fill="url(#beam)" />
+            <ellipse cx="621" cy="302" rx="5" ry="11" fill="#FFF0BF" />
+            <rect x="181" y="236" width="8" height="16" rx="3" fill="#FF4D6D" />
+          </g>
         </svg>
         {roles.map(([role, Icon], i) => (
           <button key={role} className={`window ${picked === role ? 'on' : ''}`}
