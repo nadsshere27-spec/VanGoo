@@ -1,7 +1,6 @@
 // Login and first password change
 import { useState } from 'react';
 import { api } from './api.js';
-import Scene from './pages/admin/Scene.jsx';
 import './auth.css';
 
 function AuthForm({ title, fields, button, t, send, errorFor, children }) {
@@ -23,7 +22,6 @@ function AuthForm({ title, fields, button, t, send, errorFor, children }) {
 
   return (
     <div className="auth">
-    <Scene />
     <form onSubmit={submit}>
       <h2>{title}</h2>
       {fields.map(([name, label, auto]) => (

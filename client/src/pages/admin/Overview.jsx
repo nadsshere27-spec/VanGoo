@@ -1,7 +1,6 @@
 // Admin home: live totals, fee status and overdue students
 import { useEffect, useState } from 'react';
 import { animate, motion, useReducedMotion } from 'motion/react';
-import Scene from './Scene.jsx';
 import { api } from '../../api.js';
 
 // Counts up to the total; shows it at once for reduced motion
@@ -27,7 +26,7 @@ export default function Overview({ t, user, onExpired }) {
   }, []);
 
   if (failed) return <p className="error" role="alert">{t.fail}</p>;
-  if (!data) return <p>{t.loading}</p>;
+  if (!data) return <div className="skeleton" role="status" aria-label={t.loading}><i /><i /><i /></div>;
 
   const active = (list) => list.filter((x) => x.userId?.status === 'active');
   const vans = data.vehicles.filter((v) => v.isActive);
@@ -47,7 +46,6 @@ export default function Overview({ t, user, onExpired }) {
   return (
     <>
       <h1>{t.welcome}, {user.name}</h1>
-      <Scene />
       <div className="totals">
         {totals.map(([label, value, color, page], i) => (
           <motion.a key={label} href={`#${page}`} style={{ background: color }} initial={{ opacity: 0, y: 24 }}
