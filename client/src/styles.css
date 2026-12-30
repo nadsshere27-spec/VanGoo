@@ -50,3 +50,28 @@ main { flex: 1; display: flex; flex-direction: column; }
 
 /* Logo stays on the left in both languages */
 header { direction: ltr; }
+
+/* Universities: form on a teal panel, a plain list beside it */
+.unis { width: min(92vw, 940px); margin: 16px auto 40px; display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; text-align: start; }
+.panel { background: #0F2A31; color: #FFF6E4; --ink: #FFF6E4; border-radius: 28px 28px 8px 8px; border-bottom: 10px dashed #F4B72B; padding: 24px; }
+[data-theme='dark'] .panel { background: #16414A; }
+.panel h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.6rem; }
+.panel h2 svg { color: #F4B72B; font-size: 2rem; }
+.panel form { width: 100%; margin: 20px 0 8px; }
+.panel input { background: #FFF6E4; color: #0F2A31; }
+[data-theme='dark'] .panel input { background: #0F2A31; color: #FFF6E4; }
+.panel .main { background: #F4B72B; color: #0F2A31; display: flex; justify-content: center; align-items: center; gap: 8px; }
+.list { list-style: none; margin: 0; padding: 0; border-top: 3px solid #F4B72B; }
+.list li { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; padding: 12px 8px; border-bottom: 1px solid var(--ink); transition: background-color .6s; }
+.list li svg { grid-row: span 2; align-self: center; font-size: 1.8rem; color: var(--pink); }
+.list li.new { background: rgb(135 217 181 / .35); }
+
+/* Admin home: wide coloured bands with dark text in both themes */
+.home { width: min(92vw, 760px); margin: 8px auto 40px; display: grid; gap: 14px; text-align: start; }
+.band { display: flex; align-items: center; gap: 18px; padding: 22px 24px; border-radius: 8px 40px 40px 8px; color: #0F2A31; text-decoration: none; }
+[dir='rtl'] .band { border-radius: 40px 8px 8px 40px; }
+.band svg { font-size: 2.4rem; flex: none; }
+.band b { font-size: 1.35rem; margin-inline-end: auto; }
+.band .go { font-size: 1.5rem; }
+[dir='rtl'] .band .go { transform: scaleX(-1); }
+.back { display: inline-block; align-self: start; margin-inline-start: 6vw; color: var(--ink); font-weight: 800; }

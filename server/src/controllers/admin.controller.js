@@ -1,4 +1,4 @@
-// Admin setup: universities, vehicles, students and drivers
+﻿// Admin setup: universities, vehicles, students and drivers
 import mongoose from 'mongoose';
 import Company from '../models/Company.js';
 import DriverProfile from '../models/DriverProfile.js';
@@ -11,9 +11,11 @@ import { hashPassword } from '../utils/password.js';
 import { buildUsername } from '../utils/username.js';
 
 // Lists only the admin's own company records
-export const list = (Model, populate = '') => async (req, res) => {
-  const items = await Model.find({ companyId: req.user.companyId }).populate(populate, 'name username status');
-  res.json({ items });
+export const list = (Model, populate) => async (req, res) => {
+  const query = Model.find({ companyId: req.user.companyId });
+  // Universities and vehicles have no linked user, so populate only when asked
+  if (populate) query.populate(populate, 'name username status');
+  res.json({ items: await query });
 };
 
 // Saves only the allowed fields; the company always comes from the session

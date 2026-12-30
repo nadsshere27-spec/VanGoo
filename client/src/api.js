@@ -1,6 +1,6 @@
 // Calls the backend; a failed call throws an error carrying the status code
 export async function api(path, body, method = body ? 'POST' : 'GET') {
-  const res = await fetch(`/api/auth/${path}`, {
+  const res = await fetch(`/api/${path}`, {
     method,
     // undefined is skipped by fetch, but null throws before anything is sent
     headers: body ? { 'Content-Type': 'application/json' } : undefined,

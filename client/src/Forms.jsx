@@ -40,7 +40,7 @@ function AuthForm({ title, fields, button, t, send, errorFor, children }) {
 export const Login = ({ t, role, onUser, onBack }) => (
   <AuthForm t={t} title={`${t[role]}: ${t.login}`} button={t.login} errorFor={{ 400: 'bad', 401: 'bad' }}
     fields={[['username', t.username, 'username'], ['password', t.password, 'current-password']]}
-    send={async (data) => onUser((await api('login', data)).user)}>
+    send={async (data) => onUser((await api('auth/login', data)).user)}>
     <p>{t.forgot}</p>
     <button type="button" className="link" onClick={onBack}>{t.back}</button>
   </AuthForm>
@@ -49,7 +49,7 @@ export const Login = ({ t, role, onUser, onBack }) => (
 export const ChangePassword = ({ t, onUser, onLogout }) => (
   <AuthForm t={t} title={t.change} button={t.save} errorFor={{ 400: 'badChange' }}
     fields={[['currentPassword', t.current, 'current-password'], ['newPassword', t.next, 'new-password']]}
-    send={async (data) => onUser((await api('change-password', data)).user)}>
+    send={async (data) => onUser((await api('auth/change-password', data)).user)}>
     <button type="button" className="link" onClick={onLogout}>{t.logout}</button>
   </AuthForm>
 );
