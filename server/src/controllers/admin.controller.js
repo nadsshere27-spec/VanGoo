@@ -26,6 +26,20 @@ export const create = (Model, fields) => async (req, res) => {
   res.status(201).json({ item });
 };
 
+// Switches a record on or off; only inside the admin's own company
+export const setActive = (Model) => async (req, res) => {
+  const { isActive } = req.body ?? {};
+  if (typeof isActive !== 'boolean') throw new ApiError(400, 'Choose active or inactive');
+  const item = await Model.findOneAndUpdate(
+    { _id: req.params.id, companyId: req.user.companyId },
+    { isActive },
+    { returnDocument: 'after' }
+  );
+  if (!item) throw new ApiError(404, 'Not found');
+  await audit(req.user, isActive ? 'activate' : 'deactivate', item);
+  res.json({ item });
+};
+
 // Creates the login and the profile together, or neither
 async function createAccount(req, res, role, Profile, details) {
   const { name, username, password } = req.body ?? {};

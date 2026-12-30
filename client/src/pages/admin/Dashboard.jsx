@@ -4,11 +4,12 @@ import { motion, MotionConfig } from 'motion/react';
 import { ArrowRight, GraduationCap, SignOut, SteeringWheel, Student, Van } from '@phosphor-icons/react';
 import { api } from '../../api.js';
 import Universities from './Universities.jsx';
+import Vehicles from './Vehicles.jsx';
 
 // "ready" marks the pages that are built; the others are shown but cannot be opened yet
 const sections = [
   { key: 'unis', path: 'universities', Icon: GraduationCap, color: '#F4B72B', ready: true },
-  { key: 'vehicles', path: 'vehicles', Icon: Van, color: '#87D9B5' },
+  { key: 'vehicles', path: 'vehicles', Icon: Van, color: '#87D9B5', ready: true },
   { key: 'drivers', path: 'drivers', Icon: SteeringWheel, color: '#FFC2D4' },
   { key: 'students', path: 'students', Icon: Student, color: '#E94A82' },
 ];
@@ -37,6 +38,13 @@ export default function Dashboard({ t, user, onLogout, onExpired }) {
     <>
       <a className="back" href="#">{t.back}</a>
       <Universities t={t} onExpired={onExpired} />
+    </>
+  );
+
+  if (page === 'vehicles') return (
+    <>
+      <a className="back" href="#">{t.back}</a>
+      <Vehicles t={t} onExpired={onExpired} />
     </>
   );
 

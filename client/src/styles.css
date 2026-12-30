@@ -75,3 +75,10 @@ header { direction: ltr; }
 .band .go { font-size: 1.5rem; }
 [dir='rtl'] .band .go { transform: scaleX(-1); }
 .back { display: inline-block; align-self: start; margin-inline-start: 6vw; color: var(--ink); font-weight: 800; }
+
+
+/* Type picker and the status button in the vehicle list */
+select { width: 100%; padding: 12px; font: inherit; color: inherit; background: var(--cream); border: 2px solid var(--ink); border-radius: 8px; }
+.panel select { color: #FFF6E4; background: #0F2A31; }
+.list li button { grid-column: 2; justify-self: start; padding-inline: 0; }
+.list li:has(button) > svg { grid-row: span 3; }
