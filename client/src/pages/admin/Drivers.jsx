@@ -4,6 +4,8 @@ import { motion, MotionConfig } from 'motion/react';
 import { Plus, SteeringWheel } from '@phosphor-icons/react';
 import { addDriver, listDrivers } from '../../api/drivers.js';
 
+import RowActions from '../../components/common/RowActions.jsx';
+
 export default function Drivers({ t, onExpired }) {
   const [items, setItems] = useState(null); // null means not loaded yet
   const [error, setError] = useState('');
@@ -74,6 +76,9 @@ export default function Drivers({ t, onExpired }) {
                 <span>
                   <bdi>{d.userId?.username}</bdi> · <bdi>{d.contactNumber}</bdi> · {d.userId?.status === 'active' ? t.active : t.inactive}
                 </span>
+                <RowActions t={t} path={`admin/drivers/${d._id}`} title={d.userId?.name}
+                  values={{ ...d, name: d.userId?.name }} active={d.userId?.status === 'active'}
+                  fields={[['name', 'fullName', { required: true }], ['contactNumber', 'phone', { required: true }], ['password', 'newTemp', { minLength: 8, maxLength: 72 }]]} onDone={load} onExpired={onExpired} />
               </motion.li>
             ))}
           </ul>

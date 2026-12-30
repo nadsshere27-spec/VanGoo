@@ -2,7 +2,9 @@
 import { useEffect, useState } from 'react';
 import { motion, MotionConfig } from 'motion/react';
 import { Bus, Plus, Van } from '@phosphor-icons/react';
-import { addVehicle, listVehicles, setVehicleActive } from '../../api/vehicles.js';
+import { addVehicle, listVehicles } from '../../api/vehicles.js';
+
+import RowActions from '../../components/common/RowActions.jsx';
 
 export default function Vehicles({ t, onExpired }) {
   const [items, setItems] = useState(null); // null means not loaded yet
@@ -45,10 +47,6 @@ export default function Vehicles({ t, onExpired }) {
     });
   }
 
-  function toggle(v) {
-    if (confirm(`${v.plateNumber}: ${v.isActive ? t.askOff : t.askOn}`)) run(() => setVehicleActive(v._id, !v.isActive));
-  }
-
   return (
     <MotionConfig reducedMotion="user">
       <div className="unis">
@@ -88,9 +86,9 @@ export default function Vehicles({ t, onExpired }) {
                   <Icon weight="duotone" />
                   <b dir="ltr">{v.plateNumber}</b>
                   <span>{t[v.type]} · {t.seats}: {v.seats} · {v.isActive ? t.active : t.inactive}</span>
-                  <button className="link" disabled={busy} onClick={() => toggle(v)}>
-                    {v.isActive ? t.turnOff : t.turnOn}
-                  </button>
+                  <RowActions t={t} path={`admin/vehicles/${v._id}`} title={v.plateNumber} values={v} active={v.isActive}
+                    fields={[['plateNumber', 'plate', { required: true }], ['seats', 'seats', { type: 'number', min: 1, required: true }]]}
+                    removable onDone={load} onExpired={onExpired} />
                 </motion.li>
               );
             })}

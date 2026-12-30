@@ -18,6 +18,8 @@ const inputs = [
   ['password', 'tempPassword', { required: true, minLength: 8, maxLength: 72, dir: 'ltr' }],
 ];
 
+import RowActions from '../../components/common/RowActions.jsx';
+
 export default function Students({ t, onExpired }) {
   const [data, setData] = useState(null); // students, universities and fees
   const [error, setError] = useState('');
@@ -97,12 +99,15 @@ export default function Students({ t, onExpired }) {
                 <motion.li key={s._id} layout initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }}
                   className={s.userId?.username === created?.username ? 'new' : ''}>
                   <Student weight="duotone" />
-                  <b>{s.userId?.name}</b>
+                  <b>{s.userId?.name}{s.userId?.status !== 'active' && ` (${t.inactive})`}</b>
                   <span>
                     <bdi>{s.userId?.username}</bdi> · {uniName(s.universityId)} · {s.homeAddress} ·{' '}
                     {fee ? <><bdi>PKR {fee.amount}</bdi> ({t[fee.status]})</> : t.noFee}
                   </span>
-                </motion.li>
+                  <RowActions t={t} path={`admin/students/${s._id}`} title={s.userId?.name}
+                  values={{ ...s, name: s.userId?.name }} active={s.userId?.status === 'active'}
+                  fields={[['name', 'fullName', { required: true }], ['contactNumber', 'phone', { required: true }], ['homeAddress', 'homeAddress', { required: true }], ['landmark', 'landmark', {}], ['email', 'email', { type: 'email' }], ['password', 'newTemp', { minLength: 8, maxLength: 72 }]]} onDone={load} onExpired={onExpired} />
+              </motion.li>
               );
             })}
           </ul>

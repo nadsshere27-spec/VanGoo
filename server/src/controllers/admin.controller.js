@@ -28,18 +28,63 @@ export const create = (Model, fields) => async (req, res) => {
   res.status(201).json({ item });
 };
 
-// Switches a record on or off; only inside the admin's own company
-export const setActive = (Model) => async (req, res) => {
-  const { isActive } = req.body ?? {};
-  if (typeof isActive !== 'boolean') throw new ApiError(400, 'Choose active or inactive');
-  const item = await Model.findOneAndUpdate(
-    { _id: req.params.id, companyId: req.user.companyId },
-    { isActive },
-    { returnDocument: 'after' }
-  );
+// Picks only the allowed fields that were actually sent
+const pick = (body, fields) =>
+  Object.fromEntries(fields.filter((f) => body?.[f] !== undefined).map((f) => [f, body[f]]));
+const valuesOf = (doc, data) => Object.fromEntries(Object.keys(data).map((f) => [f, doc[f]]));
+
+// Finds a record only inside the admin's own company
+async function findOwn(Model, req) {
+  const item = await Model.findOne({ _id: req.params.id, companyId: req.user.companyId });
   if (!item) throw new ApiError(404, 'Not found');
-  await audit(req.user, isActive ? 'activate' : 'deactivate', item);
+  return item;
+}
+
+// Edits a university or vehicle, including switching it on or off
+export const update = (Model, fields) => async (req, res) => {
+  const item = await findOwn(Model, req);
+  const data = pick(req.body, [...fields, 'isActive']);
+  const before = valuesOf(item, data);
+  item.set(data);
+  await item.save();
+  await audit(req.user, 'update', item, undefined, { before, after: data });
   res.json({ item });
+};
+
+// Deletes only a record that nothing else uses
+export const remove = (Model, UsedBy, field) => async (req, res) => {
+  const item = await findOwn(Model, req);
+  if (await UsedBy.exists({ [field]: item._id })) throw new ApiError(409, 'This is in use');
+  await item.deleteOne();
+  await audit(req.user, 'delete', item);
+  res.status(204).end();
+};
+
+// Edits a student or driver; can also deactivate the login or reset its password
+export const updateAccount = (Profile, fields) => async (req, res) => {
+  const profile = await findOwn(Profile, req);
+  const user = await User.findOne({ _id: profile.userId, companyId: req.user.companyId });
+  const { name, isActive, password } = req.body ?? {};
+  const data = pick(req.body, fields);
+  const before = { ...valuesOf(profile, data), name: user.name, status: user.status };
+  profile.set(data);
+  if (name !== undefined) user.name = name;
+  if (typeof isActive === 'boolean') user.status = isActive ? 'active' : 'inactive';
+  if (password !== undefined) {
+    if (typeof password !== 'string' || password.length < 8 || Buffer.byteLength(password) > 72) {
+      throw new ApiError(400, 'Password must be 8 to 72 characters');
+    }
+    user.passwordHash = await hashPassword(password);
+    user.mustChangePassword = true;
+    user.tokenVersion += 1; // ends the old sessions
+  }
+  const after = { ...data, name: user.name, status: user.status };
+  await mongoose.connection.transaction(async (session) => {
+    await profile.save({ session });
+    await user.save({ session });
+    await audit(req.user, password ? 'password-reset' : 'update', user, session, { before, after });
+  });
+  res.json({ ok: true });
 };
 
 // Creates the login and the profile together, or neither

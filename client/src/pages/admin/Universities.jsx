@@ -4,6 +4,8 @@ import { motion, MotionConfig } from 'motion/react';
 import { GraduationCap, Plus } from '@phosphor-icons/react';
 import { addUniversity, listUniversities } from '../../api/universities.js';
 
+import RowActions from '../../components/common/RowActions.jsx';
+
 export default function Universities({ t, onExpired }) {
   const [items, setItems] = useState(null); // null means not loaded yet
   const [error, setError] = useState('');
@@ -71,6 +73,10 @@ export default function Universities({ t, onExpired }) {
                 className={u.name === added ? 'new' : ''}>
                 <GraduationCap weight="duotone" />
                 <b>{u.name}</b><span>{u.address}</span>
+                {!u.isActive && <span>{t.inactive}</span>}
+                <RowActions t={t} path={`admin/universities/${u._id}`} title={u.name} values={u} active={u.isActive}
+                  fields={[['name', 'uniName', { required: true }], ['address', 'address', { required: true }]]}
+                  removable onDone={load} onExpired={onExpired} />
               </motion.li>
             ))}
           </ul>

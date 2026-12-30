@@ -82,3 +82,9 @@ select { width: 100%; padding: 12px; font: inherit; color: inherit; background: 
 .panel select { color: #FFF6E4; background: #0F2A31; }
 .list li button { grid-column: 2; justify-self: start; padding-inline: 0; }
 .list li:has(button) > svg { grid-row: span 3; }
+
+/* Row buttons and the edit form under them */
+.actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 16px; }
+.actions form, .actions p { width: 100%; margin: 4px 0; }
+.list .actions svg { grid-row: auto; }
+.list .actions button { grid-column: auto; }
