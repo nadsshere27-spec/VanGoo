@@ -1,0 +1,52 @@
+:root { --ink: #0F2A31; --cream: #FFF6E4; --pink: #E94A82; font-family: 'Plus Jakarta Sans', sans-serif; color: var(--ink); background: var(--cream); }
+:lang(ur) { font-family: 'Noto Nastaliq Urdu', serif; line-height: 2.1; }
+* { box-sizing: border-box; }
+body { margin: 0; overflow-x: hidden; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 16px 6vw; }
+header b { font: 800 1.4rem 'Plus Jakarta Sans', sans-serif; }
+header i { font-style: normal; color: var(--pink); }
+header div { display: flex; gap: 8px; }
+.pill { background: none; border: 2px solid var(--ink); border-radius: 99px; padding: 6px 14px; min-height: 44px; }
+main { text-align: center; }
+h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); margin: 16px; }
+.road { margin-top: 32px; padding-bottom: 12px; background: linear-gradient(transparent 87%, var(--ink) 87%); border-bottom: 10px dashed #F4B72B; }
+.van { position: relative; width: min(94vw, 600px); margin: auto; }
+.van svg { display: block; width: 100%; }
+[dir='rtl'] .van svg { transform: scaleX(-1); }
+.window { position: absolute; top: 16.3%; width: 21.8%; height: 42%; display: grid; place-content: center; justify-items: center; padding: 0; background: var(--cream); border: 2px solid var(--ink); border-radius: 10px; font-weight: 800; font-size: clamp(.8rem, 2.5vw, 1rem); }
+.window svg { width: clamp(22px, 5vw, 32px); height: auto; transform: none !important; }
+.window:hover, .window:focus-visible, .window.on { background: #fff; box-shadow: 0 0 0 4px var(--pink); }
+form, section { width: min(90vw, 360px); margin: 24px auto; display: grid; gap: 14px; text-align: start; }
+label { display: grid; gap: 4px; font-weight: 600; }
+input { width: 100%; padding: 12px; background: #fff; border: 2px solid var(--ink); border-radius: 8px; }
+.check { display: flex; align-items: center; gap: 8px; }
+.check input { width: 20px; height: 20px; }
+.main { padding: 12px; background: var(--ink); color: var(--cream); border: 0; border-radius: 8px; font-weight: 800; }
+.link { background: none; border: 0; text-decoration: underline; padding: 8px; }
+.error { border-inline-start: 4px solid var(--pink); padding-inline-start: 10px; margin: 0; }
+
+/* Fit the welcome screen without scrolling */
+html { overflow-x: clip; }
+:lang(ur) { line-height: 1.8; }
+:lang(ur) header { padding-block: 6px; }
+:lang(ur) .pill { line-height: 1.5; }
+:lang(ur) h1 { font-size: clamp(1.3rem, 3vw, 1.8rem); line-height: 1.7; margin-block: 4px; }
+:lang(ur) h1 + p { margin-block: 0; }
+.road { margin-top: 16px; }
+.van { width: min(94vw, 600px, 90vh); }
+
+/* Road at the bottom, text with more room */
+#root { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+main { flex: 1; display: flex; flex-direction: column; }
+.road { margin-top: auto; }
+:lang(ur) h1 { font-size: clamp(1.5rem, 3.5vw, 2.2rem); line-height: 1.9; margin-block: 16px 4px; }
+:lang(ur) h1 + p { margin-block: 8px; }
+
+/* Lift the road a little from the bottom */
+.road { margin-bottom: 8vh; }
+
+/* Logo stays on the left in both languages */
+header { direction: ltr; }

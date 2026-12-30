@@ -1,0 +1,23 @@
+// All visible words in both languages
+export const text = {
+  en: {
+    other: 'اردو', tagline: 'Student transport, without the confusion', tap: 'Tap your window to log in',
+    student: 'Student', driver: 'Driver', admin: 'Admin', login: 'Log in', username: 'Username',
+    password: 'Password', show: 'Show password', back: 'Back', forgot: 'Forgot your password? Ask your admin for a temporary one.',
+    change: 'Set a new password', current: 'Current password', next: 'New password (8 or more characters)', save: 'Save password',
+    hello: 'You are logged in', logout: 'Log out', mute: 'Turn horn off', unmute: 'Turn horn on', wait: 'Please wait',
+    bad: 'Wrong username or password', many: 'Too many attempts. Try again in 15 minutes.',
+    badChange: 'Check your current password. The new one must be different and at least 8 characters.',
+    fail: 'Could not reach VanGoo. Check the connection and try again.',
+  },
+  ur: {
+    other: 'English', tagline: 'طلبہ کی ٹرانسپورٹ، بغیر کسی الجھن کے', tap: 'لاگ ان کے لیے اپنی کھڑکی دبائیں',
+    student: 'طالب علم', driver: 'ڈرائیور', admin: 'ایڈمن', login: 'لاگ ان کریں', username: 'یوزر نیم',
+    password: 'پاس ورڈ', show: 'پاس ورڈ دکھائیں', back: 'واپس', forgot: 'پاس ورڈ بھول گئے؟ ایڈمن سے عارضی پاس ورڈ لیں۔',
+    change: 'نیا پاس ورڈ بنائیں', current: 'موجودہ پاس ورڈ', next: 'نیا پاس ورڈ (کم از کم 8 حروف)', save: 'پاس ورڈ محفوظ کریں',
+    hello: 'آپ لاگ ان ہو چکے ہیں', logout: 'لاگ آؤٹ', mute: 'ہارن بند کریں', unmute: 'ہارن چلائیں', wait: 'انتظار کریں',
+    bad: 'یوزر نیم یا پاس ورڈ غلط ہے', many: 'بہت زیادہ کوششیں۔ 15 منٹ بعد دوبارہ کوشش کریں۔',
+    badChange: 'موجودہ پاس ورڈ چیک کریں۔ نیا پاس ورڈ مختلف اور کم از کم 8 حروف کا ہو۔',
+    fail: 'وین گو سے رابطہ نہیں ہو سکا۔ کنکشن چیک کر کے دوبارہ کوشش کریں۔',
+  },
+};

@@ -1,10 +1,67 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.jsx'
+// App shell: language, horn setting and which screen is shown
+import { useEffect, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { SpeakerHigh, SpeakerSlash } from '@phosphor-icons/react';
+import Van from './Van.jsx';
+import { Login, ChangePassword } from './Forms.jsx';
+import { api } from './api.js';
+import { text } from './text.js';
+import './styles.css';
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+// Saved choices are optional, so storage errors are ignored
+const load = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+const save = (key, value) => { try { localStorage.setItem(key, value); } catch { /* not saved */ } };
+
+function App() {
+  const [lang, setLang] = useState(load('lang') === 'ur' ? 'ur' : 'en');
+  const [muted, setMuted] = useState(load('muted') === 'yes');
+  const [role, setRole] = useState(null);
+  const [user, setUser] = useState(null);
+  const t = text[lang];
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
+    save('lang', lang);
+  }, [lang]);
+  useEffect(() => save('muted', muted ? 'yes' : 'no'), [muted]);
+  // Keeps a logged-in person logged in after a page refresh
+  useEffect(() => { api('me').then((d) => setUser(d.user)).catch(() => {}); }, []);
+
+  async function logout() {
+    try { await api('logout', null, 'POST'); } catch (err) { if (err.status !== 401) return alert(t.fail); }
+    setUser(null);
+    setRole(null);
+  }
+
+  let screen;
+  if (user?.mustChangePassword) screen = <ChangePassword t={t} onUser={setUser} onLogout={logout} />;
+  else if (user) screen = (
+    <section><h2>{t.hello}</h2><p>{user.name} ({t[user.role]})</p><button className="main" onClick={logout}>{t.logout}</button></section>
+  );
+  else if (role) screen = <Login t={t} role={role} onUser={setUser} onBack={() => setRole(null)} />;
+  else screen = (
+    <>
+      <h1>{t.tagline}</h1>
+      <p>{t.tap}</p>
+      <Van t={t} rtl={lang === 'ur'} muted={muted} onPick={setRole} />
+    </>
+  );
+
+  return (
+    <>
+      <header>
+        <b dir="ltr">Van<i>G</i>oo</b>
+        <div>
+          <button className="pill" onClick={() => setMuted(!muted)} aria-label={muted ? t.unmute : t.mute}>
+            {muted ? <SpeakerSlash /> : <SpeakerHigh />}
+          </button>
+          <button className="pill" onClick={() => setLang(lang === 'en' ? 'ur' : 'en')}>{t.other}</button>
+        </div>
+      </header>
+      <main>{screen}</main>
+    </>
+  );
+}
+
+createRoot(document.getElementById('root')).render(<App />);
