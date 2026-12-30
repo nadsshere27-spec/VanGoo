@@ -1,37 +1,47 @@
 /* Student app: side menu, main column, next ride and lists */
-.me { --line: rgb(15 42 49 / .15); flex: 1; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 28px; width: min(100% - 32px, 1120px); margin: 0 auto; text-align: start; }
+.me { --line: rgb(15 42 49 / .15); flex: 1; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; direction: ltr; margin: 8px 24px 24px; text-align: start; }
+[dir='rtl'] .me :is(.rail, .view) { direction: rtl; }
+/* The logo and buttons stay above, on the same edges as the page */
+body:has(.me) header { padding: 20px 24px; }
 /* Undoes the narrow centred column that styles.css gives every form and section */
 .me section, .me form { width: auto; margin: 0; }
-.me h1 { margin: 0; font-size: 1.7rem; }
-.me h2 { margin: 0 0 12px; font-size: 1.15rem; }
+.me section { display: block; }
+.me h2 { margin: 0 0 16px; font-size: 1.15rem; }
 .me a { color: inherit; text-decoration: none; }
 
-.me nav { align-self: start; position: sticky; top: 16px; display: grid; gap: 6px; padding: 14px 10px; border-radius: 24px; background: #0F2A31; color: #FFF6E4; }
+/* A long side bar: the student's name, then the menu */
+.rail { display: flex; flex-direction: column; gap: 20px; padding: 16px 12px; border-radius: 20px; background: #0F2A31; color: #FFF6E4; }
+.hello { display: flex; align-items: center; gap: 12px; padding: 4px 8px 20px; border-bottom: 1px solid rgb(255 246 228 / .2); }
+.rail .hello h1 { margin: 0; font-size: 1.15rem; line-height: 1.6; }
+.avatar { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #F4B72B; color: #0F2A31; font-weight: 800; border: 3px solid #E94A82; }
+
+.me nav { display: grid; gap: 6px; }
 .me nav :is(a, button) { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border: 0; border-radius: 14px; background: none; color: inherit; }
 .me nav svg { position: relative; flex: none; font-size: 1.5rem; }
 .me nav b { position: relative; font-size: .95rem; }
 .me nav i { position: absolute; inset: 0; border-radius: 14px; background: #F4B72B; }
 .me nav [aria-current] { color: #0F2A31; }
 
-.view { display: grid; align-content: start; gap: 22px; min-width: 0; padding-bottom: 40px; }
-.hello { display: flex; align-items: center; gap: 14px; }
-.avatar { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #F4B72B; color: #0F2A31; font-weight: 800; border: 3px solid #E94A82; }
+.view { display: flex; flex-direction: column; gap: 24px; min-width: 0; padding-bottom: 40px; }
+/* The next ride spans the column; the rest is slightly inset */
+.view > :not(.next, .skeleton) { margin-inline: 8px; }
+.view > :first-child:not(.next, .skeleton) { margin-top: 8px; }
 
-.next { background: #16414A; color: #FFF6E4; border-radius: 28px; border-bottom: 10px dashed #F4B72B; padding: 24px; }
+.next { background: #16414A; color: #FFF6E4; border-radius: 20px; border-bottom: 10px dashed #F4B72B; padding: 28px 32px 24px; }
 .next strong { display: block; font-size: clamp(2.8rem, 8vw, 4.5rem); line-height: 1.1; color: #F4B72B; }
 .next p { display: flex; align-items: center; gap: 8px; margin: 0; }
-.route { position: relative; height: 6px; margin: 22px 0 10px; border-radius: 3px; background: rgb(255 246 228 / .35); }
+.route { position: relative; height: 6px; margin: 24px 0 8px; border-radius: 3px; background: rgb(255 246 228 / .35); }
 .route i { position: absolute; top: -6px; inset-inline-start: 0; width: 18px; height: 18px; border-radius: 50%; background: #E94A82; border: 3px solid #FFF6E4; }
-.ends { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 14px; font-weight: 700; }
-.skeleton { height: 240px; border-radius: 28px; background: var(--line); }
+.ends { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 16px; font-weight: 700; }
+.skeleton { height: 270px; background: var(--line); }
 
-.columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 28px; align-items: start; }
-.week { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 8px; }
+.columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.week { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; }
 .week button { position: relative; flex: 1; min-width: 60px; display: grid; justify-items: center; background: none; border: 1px solid var(--line); border-radius: 16px; color: inherit; padding: 8px 4px; }
 .week button[aria-pressed='true'] { color: #0F2A31; }
 .week i { position: absolute; inset: 0; border-radius: 15px; background: #F4B72B; }
 .week span, .week b, .week small { position: relative; }
-.ride { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.ride { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .ride > svg { font-size: 1.6rem; color: #E94A82; }
 [dir='rtl'] .ride > svg { transform: scaleX(-1); }
 .ride > div { flex: 1; display: grid; }
@@ -64,7 +74,7 @@
 .sparkles i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #FFE9A8; box-shadow: 0 0 8px 2px #F4B72B; }
 [data-theme='dark'] .me { --line: rgb(255 246 228 / .2); }
 [data-theme='dark'] .sparkles { display: block; }
-[data-theme='dark'] :is(.next, .me nav) { box-shadow: 0 0 16px rgb(255 201 74 / .45); }
+[data-theme='dark'] .rail { background: #0A1F25; border: 1.5px solid rgb(255 214 102 / .7); }
 
 @media (prefers-reduced-motion: no-preference) {
   .sparkles i { animation: twinkle 3s ease-in-out infinite; }
@@ -78,11 +88,16 @@
 @keyframes twinkle { 0%, 100% { opacity: .1; scale: .5; } 50% { opacity: 1; scale: 1.3; } }
 
 @media (max-width: 900px) { .columns { grid-template-columns: minmax(0, 1fr); } }
-/* Phones: the menu becomes a bar along the bottom */
+/* Phones: the bar sits on top and the menu moves to the bottom */
 @media (max-width: 700px) {
-  .me { grid-template-columns: minmax(0, 1fr); }
-  .me nav { position: fixed; z-index: 5; inset: auto 0 0 0; top: auto; display: flex; justify-content: space-around; gap: 0; padding: 6px 4px; border-radius: 20px 20px 0 0; }
+  .me { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; margin: 0 12px; }
+  body:has(.me) header { padding: 12px; }
+  .rail { padding: 12px; }
+  .hello { padding: 0 4px; border-bottom: 0; }
+  .me nav { position: fixed; z-index: 5; inset: auto 0 0; display: flex; gap: 0; padding: 6px 4px; border-radius: 20px 20px 0 0; background: #0F2A31; }
   .me nav :is(a, button) { flex: 1; flex-direction: column; justify-content: center; gap: 2px; padding: 4px 0; }
-  .me nav b { font-size: .65rem; }
+  .me nav b { font-size: .7rem; }
   .view { padding-bottom: 96px; }
+  .view > :not(.next, .skeleton) { margin-inline: 4px; }
+  .next { padding-inline: 16px; }
 }

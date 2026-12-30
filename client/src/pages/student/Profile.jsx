@@ -45,30 +45,32 @@ export default function Profile({ t, user, onLogout, onExpired }) {
       <div className="me">
         <div className="sparkles" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, top: `${(i * 53) % 100}%`, animationDelay: `${(i % 6) * 0.5}s` }} />)}</div>
 
-        <nav>
-          {PAGES.map(([p, label, Icon]) => (
-            <a key={label} href={`#${p}`} aria-current={p === page ? 'page' : undefined}>
-              {/* The highlight slides to the open page */}
-              {p === page && <motion.i layoutId="student-page" transition={{ duration: 0.25 }} />}
-              <Icon weight="duotone" /><b>{t[label]}</b>
-            </a>
-          ))}
-          <button onClick={onLogout}><SignOut weight="duotone" /><b>{t.logout}</b></button>
-        </nav>
-
-        <motion.div key={page} className="view" {...rise}>
+        <aside className="rail">
           <div className="hello">
             <span className="avatar">{initials}</span>
             <div><small>{t.welcome}</small><h1>{user.name}</h1></div>
           </div>
+          <nav>
+            {PAGES.map(([p, label, Icon]) => (
+              <a key={label} href={`#${p}`} aria-current={p === page ? 'page' : undefined}>
+                {/* The highlight slides to the open page */}
+                {p === page && <motion.i layoutId="student-page" transition={{ duration: 0.25 }} />}
+                <Icon weight="duotone" /><b>{t[label]}</b>
+              </a>
+            ))}
+            <button onClick={onLogout}><SignOut weight="duotone" /><b>{t.logout}</b></button>
+          </nav>
+        </aside>
+
+        <motion.div key={page} className="view" {...rise}>
+          {page === '' && <NextRide t={t} schedule={schedule} university={d?.universityId?.name} />}
           {late.length > 0 && <p className="late" role="alert"><WarningCircle weight="fill" /> {t.lateNotice} <bdi>{late.map((f) => f.dueDate).join(', ')}</bdi></p>}
 
           {page === '' && (
             <>
-              <NextRide t={t} schedule={schedule} university={d?.universityId?.name} />
               <div className="columns">
                 <Week t={t} schedule={schedule} />
-                <motion.aside {...rise} transition={{ delay: 0.25 }}>
+                <motion.div {...rise} transition={{ delay: 0.25 }}>
                   <h2>{t.fees}</h2>
                   {latest ? (
                     <a href="#fees" className={`glance ${latest.status}`}>
@@ -76,7 +78,7 @@ export default function Profile({ t, user, onLogout, onExpired }) {
                     </a>
                   ) : <p>{data ? t.noFee : t.loading}</p>}
                   <a href="#messages" className="shortcut"><ChatText weight="duotone" /> {t.tellAdmin}</a>
-                </motion.aside>
+                </motion.div>
               </div>
             </>
           )}
