@@ -34,3 +34,14 @@
 /* Tail light and roof bar glow too */
 [data-theme='dark'] .night rect { filter: drop-shadow(0 0 4px #FF4D6D); }
 [data-theme='dark'] .van [fill='#FFC2D4'] { filter: drop-shadow(0 0 4px #FFC2D4) drop-shadow(0 0 12px #E94A82); }
+
+/* Soft golden glow on borders, dark mode only */
+[data-theme='dark'] :is(.side, .panel, .scene, .totals, .pill, .page input, .page select, .list) {
+  border: 1.5px solid rgb(255 214 102 / .7);
+  box-shadow: 0 0 10px rgb(255 201 74 / .45), inset 0 0 6px rgb(255 201 74 / .15);
+}
+[data-theme='dark'] .panel { border-bottom: 10px dashed #F4B72B; }
+[data-theme='dark'] .list { border-radius: 12px; padding-inline: 12px; }
+[data-theme='dark'] :is(.page input, .page select, .pill):is(:hover, :focus-visible) {
+  box-shadow: 0 0 16px 2px rgb(255 214 102 / .8);
+}

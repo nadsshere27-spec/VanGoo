@@ -1,0 +1,78 @@
+/* Admin layout: side menu, wide left-aligned content */
+.shell { flex: 1; display: grid; grid-template-columns: 240px 1fr; text-align: start; }
+.side { background: #0F2A31; color: #FFF6E4; padding: 20px 12px; border-start-end-radius: 32px; display: flex; flex-direction: column; }
+[data-theme='dark'] .side { background: #16414A; }
+.side a, .side button { display: flex; align-items: center; gap: 12px; min-height: 56px; color: inherit; text-decoration: none; background: none; border: 0; padding: 0 8px; }
+.side svg { font-size: 1.5rem; flex: none; }
+.side a[aria-current] { color: #F4B72B; }
+/* The route: a dashed line with one stop per page */
+.stop { position: relative; align-self: stretch; width: 28px; display: grid; place-items: center; }
+.stop::before { content: ''; position: absolute; inset-block: 0; border-inline-start: 3px dashed #F4B72B; }
+.stop::after { content: ''; width: 12px; height: 12px; border-radius: 50%; background: #FFF6E4; position: relative; }
+.stop i { position: absolute; z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #F4B72B; color: #0F2A31; }
+.side button { margin-top: auto; padding-top: 16px; }
+
+.page { padding: 8px clamp(16px, 4vw, 48px) 48px; min-width: 0; }
+.page h1 { margin-inline: 0; }
+.page .unis { width: 100%; margin: 8px 0; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); }
+.page .panel { position: sticky; top: 16px; }
+
+/* Totals: one joined band of colour */
+.totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-radius: 8px 48px 48px 8px; overflow: hidden; }
+[dir='rtl'] .totals { border-radius: 48px 8px 8px 48px; }
+.totals a { display: grid; padding: 24px; color: #0F2A31; text-decoration: none; }
+.totals b { font-size: 3rem; line-height: 1.1; }
+.bar { display: flex; height: 22px; border-radius: 99px; overflow: hidden; background: rgb(128 128 128 / .2); }
+.bar i { flex-basis: 0; transform-origin: left; }
+[dir='rtl'] .bar i { transform-origin: right; }
+.paid { --mark: #87D9B5; } .pending { --mark: #F4B72B; } .overdue { --mark: #E94A82; }
+.bar i { background: var(--mark); }
+.legend { display: flex; gap: 20px; flex-wrap: wrap; }
+.legend span::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-inline-end: 6px; border-radius: 50%; background: var(--mark); }
+.timeline { list-style: none; padding: 0; }
+.timeline li { display: grid; padding: 8px 20px 14px; border-inline-start: 3px solid #E94A82; }
+.timeline a { color: inherit; font-weight: 800; }
+
+@media (max-width: 900px) { .page .unis { grid-template-columns: minmax(0, 1fr); } .page .panel { position: static; } }
+/* Phones: the menu becomes a bar at the bottom */
+@media (max-width: 700px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .side { position: fixed; inset: auto 0 0; z-index: 5; flex-direction: row; justify-content: space-between; overflow-x: auto; padding: 6px; border-radius: 20px 20px 0 0; }
+  .side a, .side button { flex-direction: column; justify-content: center; gap: 2px; margin: 0; padding: 4px; font-size: .65rem; }
+  .stop { display: none; }
+  .side a[aria-current] { background: rgb(244 183 43 / .18); border-radius: 12px; }
+  .page { padding-bottom: 110px; }
+}
+
+/* Road scene on the overview; always left to right, like a map */
+.scene { direction: ltr; position: relative; height: 170px; overflow: hidden; margin-bottom: 16px; border-radius: 32px 32px 8px 8px; background: linear-gradient(#BFEBD7, #FFF6E4); }
+[data-theme='dark'] .scene { background: linear-gradient(#081A20, #16414A); }
+.town { position: absolute; bottom: 34px; width: 180px; fill: #16414A; }
+[data-theme='dark'] .town { fill: #F4B72B; opacity: .55; }
+.homes { left: 3%; } .campus { right: 3%; }
+.lane { position: absolute; inset: auto 0 0; height: 36px; background: #0F2A31; }
+.lane::after { content: ''; position: absolute; inset: 17px 0 auto; height: 3px; background: repeating-linear-gradient(90deg, #F4B72B 0 24px, transparent 24px 44px); }
+.bus { position: absolute; bottom: 8px; left: 40%; width: 120px; }
+.cloud { position: absolute; top: 20px; left: 15%; width: 70px; height: 22px; border-radius: 99px; background: #fff; opacity: .8; }
+.two { top: 52px; left: 48%; width: 50px; } .three { top: 14px; left: 74%; }
+[data-theme='dark'] .cloud { width: 4px; height: 4px; }
+.dash { position: fixed; top: 4px; left: 0; z-index: 20; font-size: 2rem; color: #E94A82; pointer-events: none; }
+
+/* Movement only for people who have not asked for reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .bus { animation: drive 9s linear infinite; }
+  .wheel { transform-box: fill-box; transform-origin: center; animation: spin .7s linear infinite; }
+  .lane::after { animation: road 1s linear infinite; }
+  .cloud { animation: drift 14s ease-in-out infinite alternate; }
+  .page .list li { transition: translate .25s, background-color .4s; }
+  .page .list li:hover { translate: 8px 0; background: rgb(244 183 43 / .16); }
+  [dir='rtl'] .page .list li:hover { translate: -8px 0; }
+  .page .main { transition: scale .2s, box-shadow .2s; }
+  .page .main:hover { scale: 1.03; box-shadow: 0 6px 18px rgb(244 183 43 / .5); }
+  .side a svg { transition: scale .25s, rotate .25s; }
+  .side a:hover > svg { scale: 1.25; rotate: -8deg; }
+}
+@keyframes drive { from { left: -130px; } to { left: 100%; } }
+@keyframes spin { to { rotate: 1turn; } }
+@keyframes road { to { translate: -44px 0; } }
+@keyframes drift { to { translate: 60px 0; } }

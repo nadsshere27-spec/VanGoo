@@ -8,6 +8,7 @@ import { api } from './api.js';
 import { text } from './text.js';
 import Dashboard from './pages/admin/Dashboard.jsx';
 import Profile from './pages/student/Profile.jsx';
+import Stars from './Stars.jsx';
 import './styles.css';
 import './dark.css'; // must stay after styles.css so it can override it
 
@@ -73,6 +74,7 @@ function App() {
 
   return (
     <>
+      {!user && <Stars />}
       <header>
         <b dir="ltr">Van<i>G</i>oo</b>
         <div>

@@ -1,0 +1,33 @@
+/* Login and password pages */
+.auth { width: min(92vw, 440px); margin: 16px auto 40px; }
+.auth .scene { height: 130px; margin: 0; border-radius: 32px 32px 0 0; }
+.auth .bus { width: 90px; }
+.auth form { width: 100%; margin: 0; padding: 24px; border: 2px solid var(--ink); border-top: 0; border-radius: 0 0 32px 32px; background: var(--cream); }
+.auth input:not([type='checkbox']) { transition: box-shadow .25s; }
+.auth input:focus { box-shadow: 0 0 0 4px rgb(244 183 43 / .5); }
+[data-theme='dark'] .auth :is(form, .scene, input) { border: 1.5px solid rgb(255 214 102 / .75); box-shadow: 0 0 12px rgb(255 201 74 / .45); }
+[data-theme='dark'] .auth input:focus { box-shadow: 0 0 18px 2px rgb(255 214 102 / .85); }
+
+/* Stars sit behind everything; nearer layers move a little more */
+.sky { display: none; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+[data-theme='dark'] .sky { display: block; }
+[data-theme='dark'] body:has(.road) { background-image: none; }
+.sky div { position: absolute; inset: -30px; }
+.sky i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #FFF6E4; box-shadow: 0 0 6px #FFE29A; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sky div { transition: translate .8s ease-out; }
+  .sky div:nth-child(1) { translate: calc(var(--x, 0) * 6px) calc(var(--y, 0) * 6px); }
+  .sky div:nth-child(2) { translate: calc(var(--x, 0) * 14px) calc(var(--y, 0) * 14px); }
+  .sky div:nth-child(3) { translate: calc(var(--x, 0) * 24px) calc(var(--y, 0) * 24px); }
+  /* Form parts rise in one after another; a wrong entry gives a short shake */
+  .auth form > * { animation: rise .45s backwards; }
+  .auth form > :nth-child(2) { animation-delay: .07s; }
+  .auth form > :nth-child(3) { animation-delay: .14s; }
+  .auth form > :nth-child(n+4) { animation-delay: .21s; }
+  .auth form > .error { animation: shake .35s; }
+  .auth .main { transition: scale .2s; }
+  .auth .main:hover { scale: 1.03; }
+}
+@keyframes rise { from { opacity: 0; translate: 0 14px; } }
+@keyframes shake { 25% { translate: -7px 0; } 75% { translate: 7px 0; } }
