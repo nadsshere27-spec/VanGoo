@@ -1,6 +1,7 @@
 // All visible words in both languages
 export const text = {
   en: {
+    area: 'Area', giveVan: 'Give a van',
     trips: 'Trips', addTrip: 'Add trip', noTrips: 'No trips yet. Add the first one.', direction: 'Direction',
     to_university: 'To university', from_university: 'Return home', departs: 'Leaves at', ends: 'Expected end',
     days: 'Days', weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
@@ -19,6 +20,7 @@ export const text = {
     fail: 'Could not reach VanGoo. Check the connection and try again.',
   },
   ur: {
+    area: 'علاقہ', giveVan: 'وین دیں',
     trips: 'ٹرپس', addTrip: 'ٹرپ شامل کریں', noTrips: 'ابھی کوئی ٹرپ نہیں۔ پہلا ٹرپ بنائیں۔', direction: 'سمت',
     to_university: 'یونیورسٹی کی طرف', from_university: 'گھر واپسی', departs: 'روانگی', ends: 'متوقع اختتام',
     days: 'دن', weekdays: ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'],

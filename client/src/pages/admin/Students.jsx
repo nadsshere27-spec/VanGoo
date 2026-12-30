@@ -11,12 +11,16 @@ const inputs = [
   ['contactNumber', 'phone', { required: true, type: 'tel', dir: 'ltr' }],
   ['email', 'email', { type: 'email', dir: 'ltr' }],
   ['homeAddress', 'homeAddress', { required: true, maxLength: 200 }],
+  ['area', 'area', { required: true, list: 'areas', maxLength: 60 }],
   ['landmark', 'landmark', { maxLength: 100 }],
   ['feeAmount', 'fee', { required: true, type: 'number', min: 0, step: 1, dir: 'ltr' }],
   ['dueDate', 'dueDate', { required: true, type: 'date', defaultValue: nextTenth() }],
   ['username', 'username', { required: true, pattern: '[A-Za-z0-9_]{3,30}', autoCapitalize: 'none', dir: 'ltr' }],
   ['password', 'tempPassword', { required: true, minLength: 8, maxLength: 72, dir: 'ltr' }],
 ];
+
+// Suggestions only; the admin can type any other area
+const AREAS = ['Civil Lines', 'Housing Colony', 'Qazi Park', 'Joianwala Road', 'College Road', 'Rehman City', 'Sharaqpur Road', 'Gujranwala Road'];
 
 import RowActions from '../../components/common/RowActions.jsx';
 
@@ -68,6 +72,7 @@ export default function Students({ t, onExpired }) {
         <div className="panel">
           <h2><Student weight="duotone" /> {t.students}</h2>
           <p>{t.studentHint}</p>
+          <datalist id="areas">{AREAS.map((a) => <option key={a} value={a} />)}</datalist>
           <form onSubmit={submit} autoComplete="off">
             <label>{t.university}
               <select name="universityId" required defaultValue="">
@@ -108,7 +113,7 @@ export default function Students({ t, onExpired }) {
                   </span>
                   <RowActions t={t} path={`admin/students/${s._id}`} title={s.userId?.name}
                   values={{ ...s, name: s.userId?.name }} active={s.userId?.status === 'active'}
-                  fields={[['name', 'fullName', { required: true }], ['contactNumber', 'phone', { required: true }], ['homeAddress', 'homeAddress', { required: true }], ['landmark', 'landmark', {}], ['email', 'email', { type: 'email' }], ['password', 'newTemp', { minLength: 8, maxLength: 72 }]]} onDone={load} onExpired={onExpired} />
+                  fields={[['name', 'fullName', { required: true }], ['contactNumber', 'phone', { required: true }], ['homeAddress', 'homeAddress', { required: true }], ['area', 'area', { list: 'areas' }], ['landmark', 'landmark', {}], ['email', 'email', { type: 'email' }], ['password', 'newTemp', { minLength: 8, maxLength: 72 }]]} onDone={load} onExpired={onExpired} />
               </motion.li>
               );
             })}

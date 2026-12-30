@@ -16,3 +16,5 @@
 .page .list .route button:disabled { opacity: .3; }
 .days { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; }
 .days label { display: flex; align-items: center; gap: 4px; }
+.auto { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
+.auto select { flex: 1; min-width: 200px; }

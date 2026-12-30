@@ -154,11 +154,11 @@ async function createAccount(req, res, role, Profile, details, extra) {
 }
 
 export async function createStudent(req, res) {
-  const { universityId, contactNumber, email, homeAddress, landmark } = req.body ?? {};
+  const { universityId, contactNumber, email, homeAddress, area, landmark } = req.body ?? {};
   if (!(await University.exists({ _id: universityId, companyId: req.user.companyId, isActive: true }))) {
     throw new ApiError(400, 'Choose a university');
   }
-  const details = { universityId, contactNumber, email, homeAddress, landmark };
+  const details = { universityId, contactNumber, email, homeAddress, area, landmark };
   const { feeAmount, dueDate } = req.body;
   const amount = Number(feeAmount);
   if (!String(feeAmount ?? '').trim() || !(amount >= 0) || !DATE_PATTERN.test(dueDate)) {

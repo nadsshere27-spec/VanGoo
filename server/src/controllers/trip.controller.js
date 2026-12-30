@@ -80,10 +80,8 @@ export async function setTripActive(req, res) {
 }
 
 // Puts a student on the trip for all its days, at the end of the pickup order
-export async function addRider(req, res) {
-  const trip = await findTrip(req);
-  const { companyId } = req.user;
-  const { studentId } = req.body ?? {};
+export async function assign(admin, trip, studentId) {
+  const { companyId } = admin;
   if (!trip.isActive) throw new ApiError(400, 'Trip is inactive');
   if (!(await User.exists({ _id: studentId, companyId, role: 'student', status: 'active' }))) {
     throw new ApiError(400, 'Choose an active student');
@@ -114,9 +112,47 @@ export async function addRider(req, res) {
       { $push: { stops: { studentId, needsPosition: true } } },
       { upsert: true, session }
     );
-    await audit(req.user, 'update', trip, session, { after: { added: studentId } });
+    await audit(admin, 'update', trip, session, { after: { added: studentId } });
   });
+}
+
+export async function addRider(req, res) {
+  await assign(req.user, await findTrip(req), req.body?.studentId);
   res.json({ ok: true });
+}
+
+// Picks a van: same university first, then same area, then an empty van
+export async function giveVan(admin, studentId, direction, departureTime) {
+  const { companyId } = admin;
+  const me = await StudentProfile.findOne({ companyId, userId: studentId }).lean();
+  const trips = await Trip.find({ companyId, direction, departureTime, isActive: true });
+  if (!me || !trips.length) throw new ApiError(400, 'No trip at this time');
+
+  const ranked = await Promise.all(trips.map(async (trip) => {
+    const order = await PickupOrder.findOne({ companyId, tripId: trip._id }).lean();
+    const ids = order?.stops.map((s) => s.studentId) ?? [];
+    const riders = await StudentProfile.find({ companyId, userId: { $in: ids } }).lean();
+    const uni = riders.filter((r) => String(r.universityId) === String(me.universityId)).length;
+    const area = me.area ? riders.filter((r) => r.area === me.area).length : 0;
+    return { trip, score: uni ? 1000 + area * 20 + uni : riders.length ? area : 500 };
+  }));
+
+  // A full van is skipped and the next best one is tried
+  for (const { trip } of ranked.sort((x, y) => y.score - x.score)) {
+    try {
+      await assign(admin, trip, studentId);
+      return trip;
+    } catch (err) {
+      if (err.message !== 'Trip is full') throw err;
+    }
+  }
+  throw new ApiError(409, 'All vans at this time are full');
+}
+
+export async function autoRider(req, res) {
+  const { studentId, direction, departureTime } = req.body ?? {};
+  const trip = await giveVan(req.user, studentId, String(direction), String(departureTime));
+  res.json({ tripId: trip._id });
 }
 
 export async function removeRider(req, res) {

@@ -30,6 +30,15 @@ export default function Trips({ t, onExpired }) {
     await load();
   }
 
+  // The server picks the van; its card then opens
+  function auto(e) {
+    e.preventDefault();
+    const { studentId, slot } = Object.fromEntries(new FormData(e.target));
+    const [direction, departureTime] = slot.split('|');
+    run(async () => setOpen((await trips.autoRider({ studentId, direction, departureTime })).tripId));
+  }
+  const slots = [...new Set(data?.items.filter((x) => x.isActive).map((x) => `${x.direction}|${x.departureTime}`))];
+
   function submit(e) {
     e.preventDefault();
     const form = new FormData(e.target);
@@ -79,6 +88,18 @@ export default function Trips({ t, onExpired }) {
         {!data && <p>{t.loading}</p>}
         {data?.items.length === 0 && <p>{t.noTrips}</p>}
         {error && <p className="error" role="alert">{t[error]}</p>}
+        {slots.length > 0 && (
+          <form className="auto" onSubmit={auto}>
+            <select name="studentId" required aria-label={t.addStudent}>
+              <option value="">{t.addStudent}</option>
+              {data.students.filter((s) => s.userId?.status === 'active').map((s) => <option key={s._id} value={s.userId._id}>{s.userId.name} · {s.area}</option>)}
+            </select>
+            <select name="slot" aria-label={t.departs}>
+              {slots.map((v) => <option key={v} value={v}>{t[v.split('|')[0]]} {v.split('|')[1]}</option>)}
+            </select>
+            <button className="main">{t.giveVan}</button>
+          </form>
+        )}
         <ul className="list">
           {data?.items.map((x) => {
             const v = vehicle(x.vehicleId);
@@ -113,7 +134,8 @@ export default function Trips({ t, onExpired }) {
                           <DotsSixVertical aria-hidden />
                           <div>
                             <b>{student(id)?.userId.name}</b>
-                            <small>{x.direction === 'to_university' ? student(id)?.homeAddress : student(id)?.universityId?.name}</small>
+                            <small>{student(id)?.area} · {student(id)?.universityId?.name}</small>
+                            <small>{student(id)?.homeAddress}</small>
                             {x.stops.find((s) => s.studentId === id)?.needsPosition && <em>{t.newStop}</em>}
                           </div>
                           <button aria-label={t.up} disabled={!i} onClick={() => move(i, -1)}><ArrowUp /></button>

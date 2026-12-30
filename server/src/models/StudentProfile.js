@@ -10,6 +10,7 @@ const schema = new mongoose.Schema(
     contactNumber: text,
     email: { type: String, trim: true, lowercase: true },
     homeAddress: text,
+    area: { type: String, trim: true }, // part of Sheikhupura, used to group vans
     landmark: { type: String, trim: true },
   },
   { timestamps: true }
