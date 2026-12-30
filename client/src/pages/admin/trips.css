@@ -1,0 +1,18 @@
+/* Trips list, seat squares and the pickup route line */
+.page .list li.trip { display: block; }
+.trip .head { display: grid; gap: 4px; width: 100%; text-align: start; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.trip .head b { font-size: 1.4rem; justify-self: start; }
+.seats { display: flex; flex-wrap: wrap; gap: 3px; }
+.seats i { width: 12px; height: 14px; border-radius: 4px 4px 2px 2px; border: 1.5px solid currentColor; }
+.seats i.taken { background: #F4B72B; border-color: #F4B72B; }
+.trip em { color: #E94A82; font-style: normal; font-weight: 700; }
+.route { list-style: none; padding: 0; }
+.page .list .route li { position: relative; display: flex; align-items: center; gap: 10px; min-height: 60px; cursor: grab; touch-action: none; }
+/* Line segment joining one stop number to the next */
+.page .list .route li:not(:last-child)::before { content: ''; position: absolute; inset-inline-start: 14px; top: 50%; height: 100%; border-inline-start: 3px dashed #F4B72B; }
+.page .list .route i { position: relative; z-index: 1; display: grid; place-items: center; flex: none; width: 31px; height: 31px; border-radius: 50%; background: #F4B72B; color: #0F2A31; font-style: normal; font-weight: 800; }
+.page .list .route div { flex: 1; display: grid; }
+.page .list .route button { min-width: 36px; min-height: 36px; border: 1px solid currentColor; border-radius: 10px; background: none; color: inherit; }
+.page .list .route button:disabled { opacity: .3; }
+.days { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; }
+.days label { display: flex; align-items: center; gap: 4px; }

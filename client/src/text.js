@@ -1,6 +1,12 @@
 // All visible words in both languages
 export const text = {
   en: {
+    trips: 'Trips', addTrip: 'Add trip', noTrips: 'No trips yet. Add the first one.', direction: 'Direction',
+    to_university: 'To university', from_university: 'Return home', departs: 'Leaves at', ends: 'Expected end',
+    days: 'Days', weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    addStudent: 'Add a student', newStop: 'New, set the position', needsAttention: 'Change vehicle or driver',
+    tripClash: 'Not possible: the trip is full, or the student, driver or vehicle is already busy.',
+    up: 'Move up', down: 'Move down', removeStop: 'Remove from trip',
     other: 'اردو', tagline: 'Student transport, without the confusion', tap: 'Tap your window to log in',
     student: 'Student', driver: 'Driver', admin: 'Admin', login: 'Log in', username: 'Username',
     password: 'Password', show: 'Show password', back: 'Back', forgot: 'Forgot your password? Ask your admin for a temporary one.',
@@ -13,6 +19,12 @@ export const text = {
     fail: 'Could not reach VanGoo. Check the connection and try again.',
   },
   ur: {
+    trips: 'ٹرپس', addTrip: 'ٹرپ شامل کریں', noTrips: 'ابھی کوئی ٹرپ نہیں۔ پہلا ٹرپ بنائیں۔', direction: 'سمت',
+    to_university: 'یونیورسٹی کی طرف', from_university: 'گھر واپسی', departs: 'روانگی', ends: 'متوقع اختتام',
+    days: 'دن', weekdays: ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'],
+    addStudent: 'طالب علم شامل کریں', newStop: 'نیا، جگہ طے کریں', needsAttention: 'گاڑی یا ڈرائیور بدلیں',
+    tripClash: 'ممکن نہیں: ٹرپ بھرا ہوا ہے، یا طالب علم، ڈرائیور یا گاڑی پہلے سے مصروف ہے۔',
+    up: 'اوپر کریں', down: 'نیچے کریں', removeStop: 'ٹرپ سے ہٹائیں',
     other: 'English', tagline: 'طلبہ کی ٹرانسپورٹ، بغیر کسی الجھن کے', tap: 'لاگ ان کے لیے اپنی کھڑکی دبائیں',
     student: 'طالب علم', driver: 'ڈرائیور', admin: 'ایڈمن', login: 'لاگ ان کریں', username: 'یوزر نیم',
     password: 'پاس ورڈ', show: 'پاس ورڈ دکھائیں', back: 'واپس', forgot: 'پاس ورڈ بھول گئے؟ ایڈمن سے عارضی پاس ورڈ لیں۔',
