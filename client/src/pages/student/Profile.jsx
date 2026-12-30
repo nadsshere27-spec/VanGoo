@@ -4,6 +4,8 @@ import { motion, MotionConfig } from 'motion/react';
 import { CheckCircle, Clock, WarningCircle } from '@phosphor-icons/react';
 import { api } from '../../api.js';
 
+import MySchedule from './MySchedule.jsx';
+
 const icons = { paid: CheckCircle, pending: Clock, overdue: WarningCircle };
 
 export default function Profile({ t, user, onLogout, onExpired }) {
@@ -30,6 +32,7 @@ export default function Profile({ t, user, onLogout, onExpired }) {
         {data && (
           <>
             <p><bdi>{user.username}</bdi> · {data.details?.universityId?.name} · {data.details?.homeAddress}</p>
+            <MySchedule t={t} onExpired={onExpired} />
             <h2>{t.fees}</h2>
             {data.fees.length === 0 && <p>{t.noFee}</p>}
             <ul className="list">

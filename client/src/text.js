@@ -1,6 +1,7 @@
 // All visible words in both languages
 export const text = {
   en: {
+    mySlots: 'My van', pickTime: 'Choose a time', seatsLeft: 'seats left', yourSlot: 'Your slot', askJoin: 'Take this seat for every week? Only the admin can change it later.', noSlots: 'No seats are available. Please contact the admin.', slotTaken: 'That seat could not be booked. Choose again.',
     area: 'Area', giveVan: 'Give a van',
     trips: 'Trips', addTrip: 'Add trip', noTrips: 'No trips yet. Add the first one.', direction: 'Direction',
     to_university: 'To university', from_university: 'Return home', departs: 'Leaves at', ends: 'Expected end',
@@ -20,6 +21,7 @@ export const text = {
     fail: 'Could not reach VanGoo. Check the connection and try again.',
   },
   ur: {
+    mySlots: 'میری وین', pickTime: 'وقت چنیں', seatsLeft: 'سیٹیں باقی', yourSlot: 'آپ کا سلاٹ', askJoin: 'کیا ہر ہفتے کے لیے یہ سیٹ لینی ہے؟ بعد میں صرف ایڈمن بدل سکتا ہے۔', noSlots: 'کوئی سیٹ خالی نہیں۔ ایڈمن سے رابطہ کریں۔', slotTaken: 'سیٹ بک نہیں ہو سکی۔ دوبارہ چنیں۔',
     area: 'علاقہ', giveVan: 'وین دیں',
     trips: 'ٹرپس', addTrip: 'ٹرپ شامل کریں', noTrips: 'ابھی کوئی ٹرپ نہیں۔ پہلا ٹرپ بنائیں۔', direction: 'سمت',
     to_university: 'یونیورسٹی کی طرف', from_university: 'گھر واپسی', departs: 'روانگی', ends: 'متوقع اختتام',

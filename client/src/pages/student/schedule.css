@@ -1,0 +1,9 @@
+/* Time buttons and the van list */
+.slots .times { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.slots button { min-height: 44px; border: 2px solid currentColor; border-radius: 12px; background: none; color: inherit; font: inherit; padding: 8px 16px; cursor: pointer; }
+.slots .times button[aria-pressed='true'] { background: #F4B72B; border-color: #F4B72B; color: #0F2A31; }
+.slots .vans { list-style: none; padding: 0; display: grid; gap: 8px; }
+.slots .vans button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; }
+.slots .vans span { margin-inline-start: auto; }
+.slots .vans button:hover, .slots .vans button:focus-visible { background: rgb(244 183 43 / .2); }
+.slots .fixed { font-weight: 800; }
