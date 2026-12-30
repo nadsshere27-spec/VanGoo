@@ -50,7 +50,7 @@ export const Login = ({ t, role, onUser, onBack }) => (
 );
 
 export const ChangePassword = ({ t, onUser, onLogout }) => (
-  <AuthForm t={t} title={t.change} button={t.save} errorFor={{ 400: 'badChange' }}
+  <AuthForm t={t} title={t.newPassword} button={t.save} errorFor={{ 400: 'badChange' }}
     fields={[['currentPassword', t.current, 'current-password'], ['newPassword', t.next, 'new-password']]}
     send={async (data) => onUser((await api('auth/change-password', data)).user)}>
     <button type="button" className="link" onClick={onLogout}>{t.logout}</button>

@@ -42,7 +42,7 @@ export async function trips(req, res) {
       const taken = Math.max(0, ...t.operatingDays.map((day) =>
         week.filter((w) => w.days.some((d) => d.day === day && String(d[field]) === String(t._id))).length));
       return {
-        id: String(t._id), direction: t.direction, time: t.departureTime, days: t.operatingDays,
+        id: String(t._id), direction: t.direction, time: t.departureTime, ends: t.endTime, days: t.operatingDays,
         plate: t.vehicleId.plateNumber, driver: t.driverId.name, left: t.vehicleId.seats - taken,
         mine: own.some((d) => String(d[field]) === String(t._id)),
       };
