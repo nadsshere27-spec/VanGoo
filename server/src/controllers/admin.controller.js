@@ -8,6 +8,7 @@ import University from '../models/University.js';
 import User from '../models/User.js';
 import { audit } from '../services/audit.service.js';
 import { ApiError } from '../utils/ApiError.js';
+import { ensureMonthlyFees, withStatus } from '../services/fee.service.js';
 import { DATE_PATTERN } from '../utils/time.js';
 import { hashPassword } from '../utils/password.js';
 import { buildUsername } from '../utils/username.js';
@@ -86,6 +87,41 @@ export const updateAccount = (Profile, fields) => async (req, res) => {
   });
   res.json({ ok: true });
 };
+
+// Adds this month's records first, then lists them with overdue marked
+export async function listFees(req, res) {
+  await ensureMonthlyFees(req.user.companyId);
+  const items = await FeeRecord.find({ companyId: req.user.companyId });
+  res.json({ items: items.map(withStatus) });
+}
+
+// A new month's fee for one of the company's students
+export async function createFee(req, res) {
+  const { studentId, amount, dueDate } = req.body ?? {};
+  const student = await StudentProfile.exists({ userId: studentId, companyId: req.user.companyId });
+  if (!student || !String(amount ?? '').trim() || !(Number(amount) >= 0) || !DATE_PATTERN.test(dueDate)) {
+    throw new ApiError(400, 'Choose a student, amount and due date');
+  }
+  const item = await FeeRecord.create({
+    companyId: req.user.companyId, studentId, amount, dueDate, period: dueDate.slice(0, 7), updatedBy: req.user._id,
+  });
+  await audit(req.user, 'create', item);
+  res.status(201).json({ item });
+}
+
+// Corrects a fee; the old and new values stay in the audit log
+export async function updateFee(req, res) {
+  const item = await findOwn(FeeRecord, req);
+  const data = pick(req.body, ['amount', 'status']);
+  if (data.amount !== undefined && (!String(data.amount).trim() || !(Number(data.amount) >= 0))) {
+    throw new ApiError(400, 'Enter a valid amount');
+  }
+  const before = valuesOf(item, data);
+  item.set({ ...data, updatedBy: req.user._id });
+  await item.save();
+  await audit(req.user, 'update', item, undefined, { before, after: data });
+  res.json({ item });
+}
 
 // Creates the login and the profile together, or neither
 async function createAccount(req, res, role, Profile, details, extra) {

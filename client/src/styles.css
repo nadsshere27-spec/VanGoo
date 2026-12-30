@@ -88,3 +88,6 @@ select { width: 100%; padding: 12px; font: inherit; color: inherit; background: 
 .actions form, .actions p { width: 100%; margin: 4px 0; }
 .list .actions svg { grid-row: auto; }
 .list .actions button { grid-column: auto; }
+
+/* Overdue fee notice at the top of the student profile */
+.late { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0; padding: 14px; background: #FFC2D4; color: #0F2A31; font-weight: 800; }

@@ -13,12 +13,14 @@ const inputs = [
   ['homeAddress', 'homeAddress', { required: true, maxLength: 200 }],
   ['landmark', 'landmark', { maxLength: 100 }],
   ['feeAmount', 'fee', { required: true, type: 'number', min: 0, step: 1, dir: 'ltr' }],
-  ['dueDate', 'dueDate', { required: true, type: 'date' }],
+  ['dueDate', 'dueDate', { required: true, type: 'date', defaultValue: nextTenth() }],
   ['username', 'username', { required: true, pattern: '[A-Za-z0-9_]{3,30}', autoCapitalize: 'none', dir: 'ltr' }],
   ['password', 'tempPassword', { required: true, minLength: 8, maxLength: 72, dir: 'ltr' }],
 ];
 
 import RowActions from '../../components/common/RowActions.jsx';
+
+import { nextTenth } from '../../utils/dates.js';
 
 export default function Students({ t, onExpired }) {
   const [data, setData] = useState(null); // students, universities and fees

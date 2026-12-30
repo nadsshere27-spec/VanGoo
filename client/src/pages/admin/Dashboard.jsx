@@ -1,12 +1,13 @@
 // Admin home: one coloured band per section; the address after # decides which page is open
 import { useEffect, useState } from 'react';
 import { motion, MotionConfig } from 'motion/react';
-import { ArrowRight, GraduationCap, SignOut, SteeringWheel, Student, Van } from '@phosphor-icons/react';
+import { ArrowRight, GraduationCap, Money, SignOut, SteeringWheel, Student, Van } from '@phosphor-icons/react';
 import { api } from '../../api.js';
 import Universities from './Universities.jsx';
 import Vehicles from './Vehicles.jsx';
 import Drivers from './Drivers.jsx';
 import Students from './Students.jsx';
+import Fees from './Fees.jsx';
 
 // "ready" marks the pages that are built; the others are shown but cannot be opened yet
 const sections = [
@@ -14,6 +15,7 @@ const sections = [
   { key: 'vehicles', path: 'vehicles', Icon: Van, color: '#87D9B5', ready: true },
   { key: 'drivers', path: 'drivers', Icon: SteeringWheel, color: '#FFC2D4', ready: true },
   { key: 'students', path: 'students', Icon: Student, color: '#E94A82', ready: true },
+  { key: 'fees', path: 'fees', Icon: Money, color: '#87D9B5', ready: true },
 ];
 
 export default function Dashboard({ t, user, onLogout, onExpired }) {
@@ -61,6 +63,13 @@ export default function Dashboard({ t, user, onLogout, onExpired }) {
     <>
       <a className="back" href="#">{t.back}</a>
       <Students t={t} onExpired={onExpired} />
+    </>
+  );
+
+  if (page === 'fees') return (
+    <>
+      <a className="back" href="#">{t.back}</a>
+      <Fees t={t} onExpired={onExpired} />
     </>
   );
 
