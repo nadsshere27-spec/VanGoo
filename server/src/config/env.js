@@ -1,8 +1,9 @@
 // Loads .env and stops early if a required value is missing
 import 'dotenv/config';
 
-// Render provides the site's own address, used when CLIENT_URL is not set
-process.env.CLIENT_URL ||= process.env.RENDER_EXTERNAL_URL || '';
+// Render and Vercel provide the site's own address, used when CLIENT_URL is not set
+const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+process.env.CLIENT_URL ||= process.env.RENDER_EXTERNAL_URL || (vercelHost ? `https://${vercelHost}` : '');
 
 for (const key of ['MONGO_URI', 'JWT_SECRET']) {
   if (!process.env[key]) {
