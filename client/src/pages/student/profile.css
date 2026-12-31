@@ -106,3 +106,16 @@ body:has(.me) header { padding: 20px 24px; }
 .ride { flex-wrap: wrap; }
 .confirm button { min-height: 44px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 12px; background: transparent; color: var(--ink); font: inherit; font-weight: 800; }
 .confirm button[aria-pressed='true'] { background: #87D9B5; border-color: #87D9B5; color: #0F2A31; }
+
+.dot { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-inline-start: 6px; border-radius: 10px; background: #E94A82; color: #fff; font-size: .75rem; font-style: normal; }
+.chat .who { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.chat .who button { min-height: 44px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 22px; background: transparent; color: var(--ink); font: inherit; font-weight: 800; }
+.chat .who button[aria-pressed='true'] { background: #F4B72B; border-color: #F4B72B; color: #0F2A31; }
+.bubbles { display: flex; flex-direction: column; gap: 8px; max-height: 50vh; overflow-y: auto; }
+.bubbles p { align-self: flex-start; max-width: 75%; margin: 0; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: rgb(135 217 181 / .35); overflow-wrap: anywhere; }
+.bubbles p.mine { align-self: flex-end; border-radius: 16px 16px 4px 16px; background: #16414A; color: #FFF6E4; }
+.me .chat form { display: flex; gap: 8px; margin-top: 12px; }
+.chat form input { flex: 1; min-width: 0; margin: 0; }
+.chat form button { width: auto; margin: 0; }
+.me .change { margin-bottom: 28px; }
+.change select { display: block; width: 100%; padding: 12px; border-radius: 12px; font: inherit; }

@@ -1,0 +1,28 @@
+/* One chat window for student and driver: header, scrolling messages, input bar at the bottom */
+.chatbox { display: flex; flex-direction: column; width: 100%; max-width: 760px; height: min(68vh, 620px); min-height: 360px; border: 2px solid #16414A; border-radius: 18px; overflow: hidden; background: #FFF6E4; }
+.chatbox > header { display: flex; justify-content: flex-start; direction: inherit; align-items: center; gap: 12px; margin: 0; padding: 10px 16px; background: #16414A; color: #FFF6E4; }
+.chatbox > header i { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: #F4B72B; color: #0F2A31; font-style: normal; font-weight: 800; }
+.chatbox > header div { display: grid; line-height: 1.4; text-align: start; }
+.chatbox .scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding: 14px; background: radial-gradient(rgb(22 65 74 / .09) 1px, transparent 1.5px) 0 0 / 18px 18px; }
+.chatbox .scroll p { align-self: flex-start; max-width: 75%; margin: 0; padding: 7px 12px; border-radius: 4px 14px 14px 14px; background: #fff; color: #0F2A31; box-shadow: 0 1px 2px rgb(15 42 49 / .18); text-align: start; overflow-wrap: anywhere; }
+.chatbox .scroll p.mine { align-self: flex-end; border-radius: 14px 4px 14px 14px; background: #CDEFDD; color: #0F2A31; }
+.chatbox .scroll time { display: block; text-align: end; font-size: .68rem; opacity: .65; }
+.chatbox form { display: flex; align-items: center; gap: 8px; width: auto; max-width: none; margin: 0; padding: 10px; background: rgb(22 65 74 / .08); }
+.chatbox form input { flex: 1; min-width: 0; margin: 0; min-height: 46px; padding: 0 18px; border: 1.5px solid rgb(22 65 74 / .35); border-radius: 24px; font: inherit; }
+.chatbox form button { flex: none; width: auto; min-width: 48px; height: 48px; margin: 0; padding: 0 14px; border: 0; border-radius: 24px; background: #16414A; color: #FFF6E4; font: inherit; font-weight: 800; }
+[data-theme='dark'] .chatbox { background: #0A1F25; border-color: rgb(255 214 102 / .7); box-shadow: 0 0 22px rgb(244 183 43 / .18); }
+[data-theme='dark'] .chatbox .scroll { background-image: radial-gradient(rgb(255 246 228 / .1) 1px, transparent 1.5px); }
+[data-theme='dark'] .chatbox .scroll p { background: #16414A; color: #FFF6E4; }
+[data-theme='dark'] .chatbox .scroll p.mine { background: #F4B72B; color: #0F2A31; }
+
+/* Dark mode: the student page's twinkles and golden borders on admin and driver too */
+[data-theme='dark'] :is(.shell .side, .driver-rail) { border: 1.5px solid rgb(255 214 102 / .7); box-shadow: 0 0 20px rgb(244 183 43 / .2); }
+.night-sparkles { position: fixed; inset: 0; pointer-events: none; display: none; }
+[data-theme='dark'] .night-sparkles { display: block; }
+.night-sparkles i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #FFE9A8; box-shadow: 0 0 8px 2px #F4B72B; }
+@media (prefers-reduced-motion: no-preference) {
+  .night-sparkles i { animation: sparkle 3s ease-in-out infinite; }
+  .chatbox .scroll p { animation: pop .2s ease-out; }
+}
+@keyframes sparkle { 0%, 100% { opacity: .1; scale: .5; } 50% { opacity: 1; scale: 1.3; } }
+@keyframes pop { from { opacity: 0; transform: translateY(6px); } }

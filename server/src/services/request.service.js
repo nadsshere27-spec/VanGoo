@@ -2,6 +2,7 @@
 import mongoose from 'mongoose';
 import ChangeRequest from '../models/ChangeRequest.js';
 import ScheduleException from '../models/ScheduleException.js';
+import StudentProfile from '../models/StudentProfile.js';
 import Trip from '../models/Trip.js';
 import Vehicle from '../models/Vehicle.js';
 import WeeklySchedule from '../models/WeeklySchedule.js';
@@ -47,6 +48,14 @@ export async function decideRequest(admin, id, { approve, reason }) {
       { new: true, session }
     );
     if (!request) throw new ApiError(409, 'Already decided');
+
+    // Address and university requests change the profile itself
+    if (approve && request.type !== 'schedule') {
+      const change = request.type === 'address' ? { homeAddress: request.newAddress } : { universityId: request.newUniversityId };
+      const before = await StudentProfile.findOneAndUpdate({ companyId, userId: request.studentId }, change, { session });
+      if (!before) throw new ApiError(404, 'Student not found');
+      return audit(admin, 'update', request, session, { before: { homeAddress: before.homeAddress, universityId: before.universityId }, after: change });
+    }
 
     if (approve) {
       const { studentId, date, direction, requestedTripId } = request;

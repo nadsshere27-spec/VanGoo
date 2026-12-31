@@ -17,6 +17,7 @@ import './pages/driver/driver.css';
 import './pages/student/profile.css';
 import { clearList } from './offline.js';
 import './styles.css';
+import './chatbox.css';
 import './dark.css'; // must stay after styles.css so it can override it
 
 // Saved choices are optional, so storage errors are ignored
@@ -84,6 +85,11 @@ function App() {
   return (
     <>
       {!user && <Stars />}
+      {(user?.role === 'admin' || user?.role === 'driver') && (
+        <div className="night-sparkles" aria-hidden="true">
+          {Array.from({ length: 18 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, top: `${(i * 53) % 100}%`, animationDelay: `${(i % 6) * 0.5}s` }} />)}
+        </div>
+      )}
       <header>
         <b dir="ltr">Van<i>G</i>oo</b>
         <div>

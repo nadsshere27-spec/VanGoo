@@ -583,12 +583,12 @@ export default function Driver({ t, user, onLogout, onExpired }) {
                   ))}
                 </div>
 
-                <div className="driver-thread">
+                <div className="driver-thread chatbox">
                   {selected ? (
                     <>
-                      <h3>{selected.name}</h3>
+                      <header><i>{selected.name?.[0]}</i><div><b>{selected.name}</b><small>{t.chatSeen}</small></div></header>
 
-                      <div className="driver-bubbles">
+                      <div className="scroll" ref={(el) => { if (el && el.dataset.count !== String(thread.length)) { el.dataset.count = thread.length; el.scrollTo(0, el.scrollHeight); } }}>
                         {thread.map((item) => (
                           <p
                             key={item._id}
@@ -600,6 +600,7 @@ export default function Driver({ t, user, onLogout, onExpired }) {
                             }
                           >
                             {item.text}
+                            <time>{new Date(item.createdAt).toLocaleTimeString('en-GB', { timeZone: 'Asia/Karachi', hour: '2-digit', minute: '2-digit' })}</time>
                           </p>
                         ))}
 
@@ -610,7 +611,6 @@ export default function Driver({ t, user, onLogout, onExpired }) {
                         )}
                       </div>
 
-                      <small>{t.chatSeen}</small>
                       <form onSubmit={sendMessage}>
                         <input
                           value={draft}

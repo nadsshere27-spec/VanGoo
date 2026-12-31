@@ -75,3 +75,7 @@ Object.assign(text.ur, { audit: 'سرگرمی کا ریکارڈ', noAudit: 'اب
 // Chat notice for drivers
 Object.assign(text.en, { chatSeen: 'The admin can read these messages.' });
 Object.assign(text.ur, { chatSeen: 'ایڈمن یہ پیغامات پڑھ سکتا ہے۔' });
+
+// Student chat and profile requests
+Object.assign(text.en, { chat: 'Chat', noDriver: 'You do not have a van yet', writeMessage: 'Write a message', askChange: 'Ask for a change', newAddress: 'New home address', newUni: 'New university', choose: 'Choose' });
+Object.assign(text.ur, { chat: 'چیٹ', noDriver: 'ابھی آپ کی کوئی وین نہیں', writeMessage: 'پیغام لکھیں', askChange: 'تبدیلی کی درخواست', newAddress: 'گھر کا نیا پتہ', newUni: 'نئی یونیورسٹی', choose: 'منتخب کریں' });

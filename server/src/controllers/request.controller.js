@@ -6,8 +6,8 @@ import { nextDates } from '../services/schedule.service.js';
 export async function listRequests(req, res) {
   const { companyId } = req.user;
   await ChangeRequest.updateMany({ companyId, status: 'pending', date: { $lt: nextDates(1)[0] } }, { status: 'expired' });
-  const items = await ChangeRequest.find({ companyId, status: 'pending', type: 'schedule' })
-    .sort('date').populate('studentId', 'name').populate('requestedTripId', 'departureTime');
+  const items = await ChangeRequest.find({ companyId, status: 'pending' })
+    .sort('date').populate('studentId', 'name').populate('requestedTripId', 'departureTime').populate('newUniversityId', 'name');
   res.json({ items });
 }
 

@@ -26,7 +26,11 @@ export default function Requests({ t, onExpired }) {
         {items.map((r) => (
           <li key={r._id}>
             <b>{r.studentId?.name}</b>
-            <span><bdi>{r.date}</bdi> · {t[r.direction]} · {r.requestedTripId ? <bdi>{r.requestedTripId.departureTime}</bdi> : t.noRide}</span>
+            <span>
+              {r.type === 'address' && `${t.newAddress}: ${r.newAddress}`}
+              {r.type === 'university' && `${t.newUni}: ${r.newUniversityId?.name}`}
+              {r.type === 'schedule' && <><bdi>{r.date}</bdi> · {t[r.direction]} · {r.requestedTripId ? <bdi>{r.requestedTripId.departureTime}</bdi> : t.noRide}</>}
+            </span>
             <span>
               <button className="link" onClick={() => decide(r._id, true)}>{t.approve}</button>
               <button className="link" onClick={() => decide(r._id, false)}>{t.reject}</button>

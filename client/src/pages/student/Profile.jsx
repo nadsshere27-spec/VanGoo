@@ -1,11 +1,13 @@
 // Student app: side menu (bottom bar on phones); the address after # picks the page
 import { useEffect, useState } from 'react';
 import { motion, MotionConfig } from 'motion/react';
-import { ChatText, GraduationCap, House, IdentificationCard, MapPin, Money, PaperPlaneTilt, Phone, SignOut, User, Van, WarningCircle } from '@phosphor-icons/react';
+import { ChatText, ChatsCircle, GraduationCap, House, IdentificationCard, MapPin, Money, PaperPlaneTilt, Phone, SignOut, User, Van, WarningCircle } from '@phosphor-icons/react';
 import { api } from '../../api.js';
 import { MyVan, NextRide, Week, useSchedule } from './MySchedule.jsx';
 
-const PAGES = [['', 'home', House], ['van', 'mySlots', Van], ['fees', 'fees', Money], ['messages', 'messages', ChatText], ['profile', 'profile', User]];
+import Chat from './Chat.jsx';
+import AddressRequest from './AddressRequest.jsx';
+const PAGES = [['', 'home', House], ['van', 'mySlots', Van], ['fees', 'fees', Money], ['chat', 'chat', ChatsCircle], ['messages', 'messages', ChatText], ['profile', 'profile', User]];
 const rise = { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 } };
 
 export default function Profile({ t, user, onLogout, onExpired }) {
@@ -13,6 +15,13 @@ export default function Profile({ t, user, onLogout, onExpired }) {
   const [status, setStatus] = useState('');
   const [hash, setHash] = useState(location.hash.slice(1));
   const schedule = useSchedule(onExpired);
+  const [unread, setUnread] = useState(0); // new driver messages, checked every 30 seconds
+  useEffect(() => {
+    const check = () => api('student/chat').then((d) => setUnread(d.items.reduce((n, c) => n + c.unread, 0))).catch(() => {});
+    check();
+    const timer = setInterval(check, 30000);
+    return () => clearInterval(timer);
+  }, [hash]);
   const fail = (err) => (err.status === 401 ? onExpired() : setStatus(err.status === 429 ? 'waitReply' : 'fail'));
   useEffect(() => { api('student/profile').then(setData).catch(fail); }, []);
   // Keeps the back button and page refresh working
@@ -54,7 +63,7 @@ export default function Profile({ t, user, onLogout, onExpired }) {
               <a key={label} href={`#${p}`} aria-current={p === page ? 'page' : undefined}>
                 {/* The highlight slides to the open page */}
                 {p === page && <motion.i layoutId="student-page" transition={{ duration: 0.25 }} />}
-                <Icon weight="duotone" /><b>{t[label]}</b>
+                <Icon weight="duotone" /><b>{t[label]}</b>{p === 'chat' && unread > 0 && <em className="dot">{unread}</em>}
               </a>
             ))}
             <button onClick={onLogout}><SignOut weight="duotone" /><b>{t.logout}</b></button>
@@ -107,6 +116,8 @@ export default function Profile({ t, user, onLogout, onExpired }) {
             </form>
           )}
 
+          {page === 'chat' && <Chat t={t} onExpired={onExpired} />}
+          {page === 'profile' && <AddressRequest t={t} onExpired={onExpired} />}
           {page === 'profile' && (
             <dl>
               {facts.map(([Icon, label, value], i) => (
