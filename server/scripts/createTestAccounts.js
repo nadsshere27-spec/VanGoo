@@ -11,6 +11,9 @@ import { audit } from '../src/services/audit.service.js';
 import { hashPassword } from '../src/utils/password.js';
 import { buildUsername } from '../src/utils/username.js';
 
+// Example records must never reach the live database
+if (process.env.NODE_ENV === 'production') throw new Error('Not allowed in production');
+
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
 
 // Saves the login and profile together, or neither; an existing username is left alone

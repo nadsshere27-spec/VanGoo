@@ -67,3 +67,11 @@ Object.assign(text.ur, { locked: 'بند ہے۔ وین چلنے سے 4 گھنٹ�
 // Late change requests
 Object.assign(text.en, { requests: 'Requests', noRequests: 'No requests waiting', approve: 'Approve', reject: 'Reject', whyReject: 'Reason for rejecting', askAdmin: 'Ask admin', askSend: 'Send this request to the admin?', tooLate: 'Too late: the van leaves within 60 minutes', cannotApprove: 'Cannot approve: the van is full, not available, or already decided', req_pending: 'Waiting for admin', req_approved: 'Approved', req_rejected: 'Rejected', req_expired: 'Expired' });
 Object.assign(text.ur, { requests: 'درخواستیں', noRequests: 'کوئی درخواست باقی نہیں', approve: 'منظور', reject: 'مسترد', whyReject: 'مسترد کرنے کی وجہ', askAdmin: 'ایڈمن سے پوچھیں', askSend: 'یہ درخواست ایڈمن کو بھیجیں؟', tooLate: 'دیر ہو گئی: وین 60 منٹ کے اندر چلے گی', cannotApprove: 'منظور نہیں ہو سکتی: وین بھری ہے، دستیاب نہیں، یا فیصلہ ہو چکا ہے', req_pending: 'ایڈمن کا انتظار ہے', req_approved: 'منظور ہو گئی', req_rejected: 'مسترد ہو گئی', req_expired: 'وقت ختم' });
+
+// Audit log
+Object.assign(text.en, { audit: 'Activity log', noAudit: 'No activity yet', retry: 'Try again' });
+Object.assign(text.ur, { audit: 'سرگرمی کا ریکارڈ', noAudit: 'ابھی کوئی سرگرمی نہیں', retry: 'دوبارہ کوشش کریں' });
+
+// Chat notice for drivers
+Object.assign(text.en, { chatSeen: 'The admin can read these messages.' });
+Object.assign(text.ur, { chatSeen: 'ایڈمن یہ پیغامات پڑھ سکتا ہے۔' });

@@ -18,7 +18,6 @@ import {
 } from '@phosphor-icons/react';
 
 import { api } from '../../api.js';
-import './driver.css';
 
 const PAGES = [
   ['', 'home', House],
@@ -51,6 +50,8 @@ function initials(name = '') {
     .toUpperCase();
 }
 
+import { clearList, keepList, lastList } from '../../offline.js';
+
 export default function Driver({ t, user, onLogout, onExpired }) {
   const [page, setPage] = useState(
     PAGES.some(([path]) => path === location.hash.slice(1))
@@ -75,6 +76,7 @@ export default function Driver({ t, user, onLogout, onExpired }) {
 
   const fail = (err) => {
     if (err.status === 401) {
+      clearList(); // signed out or deactivated: remove saved student details
       return onExpired();
     }
 
@@ -85,7 +87,11 @@ export default function Driver({ t, user, onLogout, onExpired }) {
     try {
       const result = await api('driver/dashboard');
       setData(result);
+      keepList(user?.username, result);
     } catch (err) {
+      // No network or server trouble: show the saved list with its sync time
+      const saved = (!err.status || err.status >= 500) && lastList(user?.username);
+      if (saved) return setData(saved);
       fail(err);
     }
   }
@@ -604,6 +610,7 @@ export default function Driver({ t, user, onLogout, onExpired }) {
                         )}
                       </div>
 
+                      <small>{t.chatSeen}</small>
                       <form onSubmit={sendMessage}>
                         <input
                           value={draft}

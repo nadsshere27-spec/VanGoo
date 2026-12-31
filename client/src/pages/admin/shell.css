@@ -57,3 +57,17 @@
   .side a, .side button { flex-direction: column; justify-content: center; gap: 2px; margin: 0; padding: 4px 6px; font-size: .65rem; }
   .page { padding-bottom: 110px; }
 }
+
+/* Calm movement: pages rise, rows follow one by one, controls answer a touch */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+.shell .page .list li { animation: rise .35s ease-out backwards; transition: background-color .2s, transform .2s; }
+.shell .page .list li:nth-child(2) { animation-delay: .04s; }
+.shell .page .list li:nth-child(3) { animation-delay: .08s; }
+.shell .page .list li:nth-child(4) { animation-delay: .12s; }
+.shell .page .list li:nth-child(n+5) { animation-delay: .16s; }
+.shell .page .list li:hover { background: rgb(135 217 181 / .18); }
+.shell button { transition: transform .15s, filter .15s; }
+.shell button:hover { filter: brightness(1.06); }
+.shell button:active { transform: scale(.97); }
+.shell :focus-visible { outline: 3px solid #E94A82; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .shell * { animation: none !important; transition: none !important; } }

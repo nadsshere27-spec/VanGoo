@@ -1,7 +1,7 @@
 // Admin app shell: route-line menu on the side; the address after # decides the page
 import { useEffect, useState } from 'react';
 import { motion, MotionConfig } from 'motion/react';
-import { ChatText, ClockCounterClockwise, GraduationCap, House, Money, Path, Plus, SignOut, SteeringWheel, Student, Van, X } from '@phosphor-icons/react';
+import { ChatText, ClockCounterClockwise, ListChecks, GraduationCap, House, Money, Path, Plus, SignOut, SteeringWheel, Student, Van, X } from '@phosphor-icons/react';
 import Overview from './Overview.jsx';
 import Universities from './Universities.jsx';
 import Vehicles from './Vehicles.jsx';
@@ -11,8 +11,8 @@ import Fees from './Fees.jsx';
 import Trips from './Trips.jsx';
 import Messages from './Messages.jsx';
 import Requests from './Requests.jsx';
+import AuditLog from './AuditLog.jsx';
 import { words } from './words.js';
-import './shell.css';
 
 const sections = [
   ['', 'overview', House, Overview],
@@ -24,6 +24,7 @@ const sections = [
   ['fees', 'fees', Money, Fees],
   ['requests', 'requests', ClockCounterClockwise, Requests],
   ['messages', 'messages', ChatText, Messages],
+  ['audit', 'audit', ListChecks, AuditLog],
 ];
 
 export default function Dashboard({ t: base, user, onLogout, onExpired }) {
@@ -66,7 +67,7 @@ export default function Dashboard({ t: base, user, onLogout, onExpired }) {
           {path && (
             <div className="tools">
               <input type="search" placeholder={t.search} aria-label={t.search} onInput={search} />
-              {path !== 'messages' && <button className="main" onClick={() => setAdding(true)}><Plus weight="bold" /> {t.addNew}</button>}
+              {!['messages', 'requests', 'audit'].includes(path) && <button className="main" onClick={() => setAdding(true)}><Plus weight="bold" /> {t.addNew}</button>}
             </div>
           )}
           <Page t={t} user={user} onExpired={onExpired} />

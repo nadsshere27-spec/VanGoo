@@ -15,6 +15,9 @@ import Vehicle from '../src/models/Vehicle.js';
 import { hashPassword } from '../src/utils/password.js';
 import { buildUsername } from '../src/utils/username.js';
 
+// Example records must never reach the live database
+if (process.env.NODE_ENV === 'production') throw new Error('Not allowed in production');
+
 const areas = ['Civil Lines', 'Housing Colony', 'Qazi Park', 'Joianwala Road', 'College Road', 'Rehman City', 'Sharaqpur Road', 'Gujranwala Road'];
 const first = ['Ali', 'Fatima', 'Usman', 'Maryam', 'Bilal', 'Zainab', 'Hassan', 'Iqra', 'Saad', 'Hira'];
 const last = ['Raza', 'Malik', 'Butt', 'Sheikh'];

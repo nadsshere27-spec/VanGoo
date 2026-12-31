@@ -1,15 +1,21 @@
 // App shell: language, horn setting and which screen is shown
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { SpeakerHigh, SpeakerSlash, Sun, Moon } from '@phosphor-icons/react';
 import Van from './Van.jsx';
 import { Login, ChangePassword } from './Forms.jsx';
 import { api } from './api.js';
 import { text } from './text.js';
-import Dashboard from './pages/admin/Dashboard.jsx';
-import Profile from './pages/student/Profile.jsx';
-import Driver from './pages/driver/Dashboard.jsx';
+const Dashboard = lazy(() => import('./pages/admin/Dashboard.jsx')); // downloaded only for this role
+const Profile = lazy(() => import('./pages/student/Profile.jsx')); // downloaded only for this role
+const Driver = lazy(() => import('./pages/driver/Dashboard.jsx')); // downloaded only for this role
 import Stars from './Stars.jsx';
+// Page styles load here, before the dark theme, so the order never changes
+import './pages/admin/shell.css';
+import './pages/admin/trips.css';
+import './pages/driver/driver.css';
+import './pages/student/profile.css';
+import { clearList } from './offline.js';
 import './styles.css';
 import './dark.css'; // must stay after styles.css so it can override it
 
@@ -45,6 +51,7 @@ function App() {
 
   async function logout() {
     try { await api('auth/logout', null, 'POST'); } catch (err) { if (err.status !== 401) return alert(t.fail); }
+    clearList(); // no student details stay on a shared phone
     location.hash = ''; // the next login starts at the home page
     setUser(null);
     setRole(null);
@@ -89,7 +96,7 @@ function App() {
           <button className="pill" onClick={() => setLang(lang === 'en' ? 'ur' : 'en')}>{t.other}</button>
         </div>
       </header>
-      <main>{screen}</main>
+      <main><Suspense fallback={<p>{t.loading}</p>}>{screen}</Suspense></main>
     </>
   );
 }

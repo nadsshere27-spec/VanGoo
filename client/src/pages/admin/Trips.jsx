@@ -4,7 +4,6 @@ import { motion, Reorder } from 'motion/react';
 import { ArrowDown, ArrowUp, DotsSixVertical, Path, Plus, X } from '@phosphor-icons/react';
 import * as trips from '../../api/trips.js';
 import { byName } from './words.js';
-import './trips.css';
 
 const DAYS = [1, 2, 3, 4, 5, 6, 0];
 

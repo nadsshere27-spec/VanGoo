@@ -12,6 +12,8 @@ import Vehicle from '../models/Vehicle.js';
 
 import { decide, listRequests } from '../controllers/request.controller.js';
 
+import { listAudit } from '../controllers/audit.controller.js';
+
 const router = Router();
 
 router.route('/universities').get(list(University)).post(create(University, ['name', 'address']));
@@ -41,6 +43,7 @@ router.put('/trips/:id/order', saveOrder);
 
 router.get('/requests', listRequests);
 router.patch('/requests/:id', decide);
+router.get('/audit', listAudit);
 router.get('/messages', listMessages);
 router.patch('/messages/:id', closeMessage);
 

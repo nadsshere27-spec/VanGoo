@@ -124,10 +124,26 @@ async function ownInstance(req, instanceId) {
   return instance;
 }
 
+// Students this driver carries now: weekly riders plus today's and later one-day joiners
+async function myStudentIds(req) {
+  const { companyId, _id } = req.user;
+  const tripIds = (await Trip.find({ companyId, driverId: _id, isActive: true }).distinct('_id'));
+  const weekly = await WeeklySchedule.find({ companyId, $or: [{ 'days.morningTripId': { $in: tripIds } }, { 'days.returnTripId': { $in: tripIds } }] }).distinct('studentId');
+  const oneDay = await ScheduleException.find({ companyId, tripId: { $in: tripIds }, date: { $gte: dateInPakistan() } }).distinct('studentId');
+  return new Set([...weekly, ...oneDay].map(String));
+}
+
+// A driver may only reach the chat of their own student
+async function assertAssigned(req, studentId) {
+  if (!(await myStudentIds(req)).has(String(studentId))) throw new ApiError(403, 'Not your student');
+}
+
 export async function listConversations(req, res) {
   const conversations = await Conversation.find({ companyId: req.user.companyId, driverId: req.user._id })
     .populate('studentId', 'name').lean();
-  const items = await Promise.all(conversations.map(async (conversation) => {
+  const mine = await myStudentIds(req);
+  // A student moved to another driver disappears from this list
+  const items = await Promise.all(conversations.filter((c) => mine.has(String(c.studentId?._id))).map(async (conversation) => {
     const [last] = await Message.find({ conversationId: conversation._id, isHidden: false }).sort('-createdAt').limit(1).lean();
     const unread = await Message.countDocuments({ conversationId: conversation._id, recipientId: req.user._id, readAt: null });
     return { id: String(conversation._id), studentId: String(conversation.studentId?._id), name: conversation.studentId?.name ?? 'Student', unread, lastMessage: last?.text ?? '', updatedAt: last?.createdAt ?? conversation.updatedAt };

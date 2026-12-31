@@ -4,7 +4,6 @@ import { motion, MotionConfig } from 'motion/react';
 import { ChatText, GraduationCap, House, IdentificationCard, MapPin, Money, PaperPlaneTilt, Phone, SignOut, User, Van, WarningCircle } from '@phosphor-icons/react';
 import { api } from '../../api.js';
 import { MyVan, NextRide, Week, useSchedule } from './MySchedule.jsx';
-import './profile.css';
 
 const PAGES = [['', 'home', House], ['van', 'mySlots', Van], ['fees', 'fees', Money], ['messages', 'messages', ChatText], ['profile', 'profile', User]];
 const rise = { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 } };

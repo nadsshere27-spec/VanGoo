@@ -184,3 +184,11 @@ body:has(.driver-app) .driver-view header { padding: 0; }
   .driver-thread:has(> .thread-empty:only-child) { display: none; }
   .driver-chat-list:has(> p:only-child) { border-bottom: 0; }
 }
+
+/* Light movement only: the driver must never wait for an animation */
+@keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
+.driver-view li { animation: arrive .25s ease-out backwards; }
+.driver-app button { transition: transform .12s; }
+.driver-app button:active { transform: scale(.96); }
+.driver-app :focus-visible { outline: 3px solid #E94A82; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .driver-app * { animation: none !important; transition: none !important; } }

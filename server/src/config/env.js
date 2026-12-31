@@ -8,6 +8,12 @@ for (const key of ['MONGO_URI', 'JWT_SECRET']) {
   }
 }
 
+// A short secret can be guessed, so the live site refuses to start with one
+if (process.env.NODE_ENV === 'production' && (process.env.JWT_SECRET.length < 32 || !process.env.CLIENT_URL)) {
+  console.error('Production needs CLIENT_URL and a JWT_SECRET of 32 or more characters');
+  process.exit(1);
+}
+
 export const env = {
   port: process.env.PORT || 5000,
   mongoUri: process.env.MONGO_URI,
