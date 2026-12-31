@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { motion, MotionConfig } from 'motion/react';
 import { Plus, SteeringWheel } from '@phosphor-icons/react';
 import { addDriver, listDrivers } from '../../api/drivers.js';
+import { listTrips } from '../../api/trips.js';
+import { byName } from './words.js';
 
 import RowActions from '../../components/common/RowActions.jsx';
 
@@ -11,6 +13,7 @@ export default function Drivers({ t, onExpired }) {
   const [error, setError] = useState('');
   const [created, setCreated] = useState(null); // login details, shown once
   const [busy, setBusy] = useState(false);
+  const [rides, setRides] = useState([]);
 
   function fail(err) {
     if (err.status === 401) return onExpired();
@@ -18,7 +21,8 @@ export default function Drivers({ t, onExpired }) {
   }
 
   function load() {
-    listDrivers().then((d) => setItems(d.items)).catch(fail);
+    listDrivers().then((d) => setItems(d.items.sort(byName((x) => x.userId?.name)))).catch(fail);
+    listTrips().then((d) => setRides(d.items)).catch(fail);
   }
   useEffect(load, []);
 
@@ -75,6 +79,13 @@ export default function Drivers({ t, onExpired }) {
                 <b>{d.userId?.name}</b>
                 <span>
                   <bdi>{d.userId?.username}</bdi> · <bdi>{d.contactNumber}</bdi> · {d.userId?.status === 'active' ? t.active : t.inactive}
+                </span>
+                {/* The times this driver has been given */}
+                <span>
+                  {rides.filter((x) => x.isActive && x.driverId === d.userId?._id).map((x) => (
+                    <a key={x._id} className="link" href="#trips">{x.departureTime} {t[x.direction]}</a>
+                  ))}
+                  {!rides.some((x) => x.isActive && x.driverId === d.userId?._id) && t.noTiming}
                 </span>
                 <RowActions t={t} path={`admin/drivers/${d._id}`} title={d.userId?.name}
                   values={{ ...d, name: d.userId?.name }} active={d.userId?.status === 'active'}

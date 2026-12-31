@@ -4,6 +4,9 @@ import { motion, MotionConfig } from 'motion/react';
 import { Plus, Student } from '@phosphor-icons/react';
 import { addStudent, listFees, listStudents } from '../../api/students.js';
 import { listUniversities } from '../../api/universities.js';
+import { listTrips } from '../../api/trips.js';
+import Schedule from './Schedule.jsx';
+import { byName } from './words.js';
 
 // name, label, extra input settings
 const inputs = [
@@ -31,6 +34,7 @@ export default function Students({ t, onExpired }) {
   const [error, setError] = useState('');
   const [created, setCreated] = useState(null); // login details, shown once
   const [busy, setBusy] = useState(false);
+  const [planning, setPlanning] = useState(''); // student whose schedule is open
 
   function fail(err) {
     if (err.status === 401) return onExpired();
@@ -38,8 +42,10 @@ export default function Students({ t, onExpired }) {
   }
 
   function load() {
-    Promise.all([listStudents(), listUniversities(), listFees()])
-      .then(([s, u, f]) => setData({ students: s.items, unis: u.items, fees: f.items }))
+    Promise.all([listStudents(), listUniversities(), listFees(), listTrips()])
+      .then(([s, u, f, r]) => setData({
+        students: s.items.sort(byName((x) => x.userId?.name)), unis: u.items.sort(byName((x) => x.name)), fees: f.items, rides: r,
+      }))
       .catch(fail);
   }
   useEffect(load, []);
@@ -114,6 +120,13 @@ export default function Students({ t, onExpired }) {
                   <RowActions t={t} path={`admin/students/${s._id}`} title={s.userId?.name}
                   values={{ ...s, name: s.userId?.name }} active={s.userId?.status === 'active'}
                   fields={[['name', 'fullName', { required: true }], ['contactNumber', 'phone', { required: true }], ['homeAddress', 'homeAddress', { required: true }], ['area', 'area', { list: 'areas' }], ['landmark', 'landmark', {}], ['email', 'email', { type: 'email' }], ['password', 'newTemp', { minLength: 8, maxLength: 72 }]]} onDone={load} onExpired={onExpired} />
+                {s.userId?.status === 'active' && (
+                  <button className="link" aria-expanded={planning === s._id} onClick={() => setPlanning(planning === s._id ? '' : s._id)}>{t.schedule}</button>
+                )}
+                {planning === s._id && (
+                  <Schedule t={t} studentId={s.userId._id} trips={data.rides.items} drivers={data.rides.drivers}
+                    week={data.rides.schedules.find((w) => w.studentId === s.userId._id)} onDone={load} onExpired={onExpired} />
+                )}
               </motion.li>
               );
             })}

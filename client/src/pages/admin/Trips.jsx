@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { motion, Reorder } from 'motion/react';
 import { ArrowDown, ArrowUp, DotsSixVertical, Path, Plus, X } from '@phosphor-icons/react';
 import * as trips from '../../api/trips.js';
+import { byName } from './words.js';
 import './trips.css';
 
 const DAYS = [1, 2, 3, 4, 5, 6, 0];
@@ -12,12 +13,19 @@ export default function Trips({ t, onExpired }) {
   const [open, setOpen] = useState(''); // trip whose stops are shown
   const [order, setOrder] = useState([]);
   const [error, setError] = useState('');
+  const [editing, setEditing] = useState(''); // trip being edited
 
   function fail(err) {
     if (err.status === 401) return onExpired();
-    setError(err.status === 409 ? 'tripClash' : err.status === 400 ? 'checkDetails' : 'fail');
+    const known = { 'Trip is full': 'tripFull', 'Student already has a trip in this direction': 'hasTrip' };
+    setError(known[err.message] ?? (err.status === 409 ? 'tripClash' : err.status === 400 ? 'checkDetails' : 'fail'));
   }
-  const load = () => trips.listTrips().then(setData).catch(fail);
+  const load = () => trips.listTrips().then((d) => setData({
+    ...d,
+    students: d.students.sort(byName((x) => x.userId?.name)),
+    drivers: d.drivers.sort(byName((x) => x.userId?.name)),
+    vehicles: d.vehicles.sort(byName((x) => x.plateNumber)),
+  })).catch(fail);
   useEffect(() => { load(); }, []);
 
   const trip = data?.items.find((x) => x._id === open);
@@ -45,6 +53,15 @@ export default function Trips({ t, onExpired }) {
     run(async () => {
       await trips.addTrip({ ...Object.fromEntries(form), operatingDays: form.getAll('days').map(Number) });
       e.target.reset();
+    });
+  }
+
+  function change(e, id) {
+    e.preventDefault();
+    const form = new FormData(e.target);
+    run(async () => {
+      await trips.editTrip(id, { ...Object.fromEntries(form), operatingDays: form.getAll('days').map(Number) });
+      setEditing('');
     });
   }
 
@@ -119,6 +136,23 @@ export default function Trips({ t, onExpired }) {
                   <span>{riders(x)} / {v?.seats} {flagged && <em>{t.needsAttention}</em>}</span>
                 </button>
                 <button className="link" onClick={() => run(() => trips.setTripActive(x._id, !x.isActive))}>{x.isActive ? t.active : t.inactive}</button>
+                <button className="link" aria-expanded={editing === x._id} onClick={() => setEditing(editing === x._id ? '' : x._id)}>{t.editTrip}</button>
+                {editing === x._id && (
+                  <form className="trip-edit" onSubmit={(e) => change(e, x._id)}>
+                    <label>{t.departs}<input name="departureTime" type="time" defaultValue={x.departureTime} required /></label>
+                    <label>{t.ends}<input name="endTime" type="time" defaultValue={x.endTime} required /></label>
+                    <label>{t.driver}
+                      <select name="driverId" defaultValue={x.driverId}>{data.drivers.filter((d) => d.userId?.status === 'active').map((d) => <option key={d._id} value={d.userId._id}>{d.userId.name}</option>)}</select>
+                    </label>
+                    <label>{t.vehicles}
+                      <select name="vehicleId" defaultValue={x.vehicleId}>{data.vehicles.filter((v) => v.isActive).map((v) => <option key={v._id} value={v._id}>{v.plateNumber} ({v.seats})</option>)}</select>
+                    </label>
+                    <fieldset className="days"><legend>{t.days}</legend>
+                      {DAYS.map((d) => <label key={d}><input type="checkbox" name="days" value={d} defaultChecked={x.operatingDays.includes(d)} />{t.weekdays[d]}</label>)}
+                    </fieldset>
+                    <button className="main">{t.saveChanges}</button>
+                  </form>
+                )}
 
                 {open === x._id && (
                   <motion.div className="stops" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>

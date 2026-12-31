@@ -10,6 +10,7 @@ import Students from './Students.jsx';
 import Fees from './Fees.jsx';
 import Trips from './Trips.jsx';
 import Messages from './Messages.jsx';
+import { words } from './words.js';
 import './shell.css';
 
 const sections = [
@@ -23,7 +24,8 @@ const sections = [
   ['messages', 'messages', ChatText, Messages],
 ];
 
-export default function Dashboard({ t, user, onLogout, onExpired }) {
+export default function Dashboard({ t: base, user, onLogout, onExpired }) {
+  const t = { ...base, ...words[document.documentElement.lang === 'ur' ? 'ur' : 'en'] };
   const [page, setPage] = useState(location.hash.slice(1));
 
   // Keeps the browser's back button and page refresh working
@@ -59,10 +61,10 @@ export default function Dashboard({ t, user, onLogout, onExpired }) {
           <button onClick={onLogout}><SignOut /> <b>{t.logout}</b></button>
         </nav>
         <motion.div key={path} className="page" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
-          {path && path !== 'messages' && (
+          {path && (
             <div className="tools">
               <input type="search" placeholder={t.search} aria-label={t.search} onInput={search} />
-              <button className="main" onClick={() => setAdding(true)}><Plus weight="bold" /> {t.addNew}</button>
+              {path !== 'messages' && <button className="main" onClick={() => setAdding(true)}><Plus weight="bold" /> {t.addNew}</button>}
             </div>
           )}
           <Page t={t} user={user} onExpired={onExpired} />

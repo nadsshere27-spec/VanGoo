@@ -5,6 +5,7 @@ import { Money, Plus } from '@phosphor-icons/react';
 import { addFee, editFee, listFees } from '../../api/fees.js';
 import { listStudents } from '../../api/students.js';
 
+import { byName } from './words.js';
 import { nextTenth } from '../../utils/dates.js';
 
 export default function Fees({ t, onExpired }) {
@@ -20,7 +21,12 @@ export default function Fees({ t, onExpired }) {
 
   function load() {
     Promise.all([listFees(), listStudents()])
-      .then(([f, s]) => setData({ fees: f.items.sort((a, b) => b.period.localeCompare(a.period)), students: s.items }))
+      .then(([f, s]) => {
+        const students = s.items.sort(byName((x) => x.userId?.name));
+        const name = (fee) => students.find((x) => x.userId?._id === fee.studentId)?.userId.name;
+        // A to Z by student, and each student's newest month first
+        setData({ fees: f.items.sort((a, b) => byName(name)(a, b) || b.period.localeCompare(a.period)), students });
+      })
       .catch(fail);
   }
   useEffect(load, []);

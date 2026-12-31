@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { motion, MotionConfig } from 'motion/react';
 import { Bus, Plus, Van } from '@phosphor-icons/react';
 import { addVehicle, listVehicles } from '../../api/vehicles.js';
+import { byName } from './words.js';
 
 import RowActions from '../../components/common/RowActions.jsx';
 
@@ -18,7 +19,7 @@ export default function Vehicles({ t, onExpired }) {
   }
 
   function load() {
-    listVehicles().then((d) => setItems(d.items)).catch(fail);
+    listVehicles().then((d) => setItems(d.items.sort(byName((x) => x.plateNumber)))).catch(fail);
   }
   useEffect(load, []);
 

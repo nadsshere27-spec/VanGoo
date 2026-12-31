@@ -1,7 +1,7 @@
 // Addresses under /api/admin
 import { Router } from 'express';
 import { create, createDriver, createStudent, list, remove, update, updateAccount, createFee, updateFee, listFees } from '../controllers/admin.controller.js';
-import { addRider, autoRider, createTrip, listTrips, removeRider, saveOrder, setTripActive } from '../controllers/trip.controller.js';
+import { addRider, autoRider, createTrip, listTrips, removeRider, saveOrder, setSchedule, setTripActive, updateTrip } from '../controllers/trip.controller.js';
 import { closeMessage, listMessages } from '../controllers/message.controller.js';
 import DriverProfile from '../models/DriverProfile.js';
 import FeeRecord from '../models/FeeRecord.js';
@@ -30,6 +30,8 @@ router.route('/drivers').get(list(DriverProfile, 'userId')).post(createDriver);
 router.route('/trips').get(listTrips).post(createTrip);
 router.post('/trips/auto', autoRider);
 router.patch('/trips/:id', setTripActive);
+router.put('/trips/:id', updateTrip);
+router.put('/students/:id/schedule', setSchedule);
 router.post('/trips/:id/riders', addRider);
 router.delete('/trips/:id/riders/:studentId', removeRider);
 router.put('/trips/:id/order', saveOrder);

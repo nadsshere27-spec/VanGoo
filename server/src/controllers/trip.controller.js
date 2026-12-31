@@ -202,3 +202,91 @@ export async function saveOrder(req, res) {
   await audit(req.user, 'update', trip, undefined, { after: { order: ids } });
   res.json({ ok: true });
 }
+
+// Changes a trip's time, van, driver or days; riders move with it
+export async function updateTrip(req, res) {
+  const trip = await findTrip(req);
+  const { companyId } = req.user;
+  const { departureTime, endTime, vehicleId, driverId, operatingDays } = req.body ?? {};
+  if (!Array.isArray(operatingDays) || !operatingDays.length) throw new ApiError(400, 'Choose the days');
+  const before = [...trip.operatingDays];
+  trip.set({ departureTime, endTime, vehicleId, driverId, operatingDays });
+  await trip.validate();
+  if (trip.isActive) await checkFree(trip);
+  const order = await PickupOrder.findOne({ companyId, tripId: trip._id }).lean();
+  const riders = order?.stops.map((s) => s.studentId) ?? [];
+  const vehicle = await Vehicle.findById(trip.vehicleId);
+  if (riders.length > vehicle.seats) throw new ApiError(409, 'Trip is full');
+
+  const field = slot(trip.direction);
+  const added = trip.operatingDays.filter((d) => !before.includes(d));
+  const removed = before.filter((d) => !trip.operatingDays.includes(d));
+  await mongoose.connection.transaction(async (session) => {
+    const weeks = await WeeklySchedule.find({ companyId, studentId: { $in: riders } }).session(session);
+    for (const week of weeks) {
+      week.days.forEach((d) => {
+        if (removed.includes(d.day) && String(d[field]) === String(trip._id)) d[field] = undefined;
+      });
+      for (const day of added) {
+        const entry = week.days.find((d) => d.day === day);
+        if (entry?.[field]) throw new ApiError(409, 'Student already has a trip in this direction');
+        if (entry) entry[field] = trip._id;
+        else week.days.push({ day, [field]: trip._id });
+      }
+      await week.save({ session });
+    }
+    await trip.save({ session });
+    await audit(req.user, 'update', trip, session, { after: { departureTime, endTime, vehicleId, driverId, operatingDays } });
+  });
+  res.json({ item: trip });
+}
+
+// The admin sets a student's whole week; each day can have a different time
+export async function setSchedule(req, res) {
+  const { companyId } = req.user;
+  const studentId = req.params.id;
+  const days = req.body?.days;
+  if (!Array.isArray(days) || new Set(days.map((d) => d.day)).size !== days.length) throw new ApiError(400, 'Check the schedule');
+  if (!(await User.exists({ _id: studentId, companyId, role: 'student', status: 'active' }))) {
+    throw new ApiError(400, 'Choose an active student');
+  }
+  const fields = { morningTripId: 'to_university', returnTripId: 'from_university' };
+
+  await mongoose.connection.transaction(async (session) => {
+    const clean = [];
+    for (const { day, ...picked } of days) {
+      const entry = { day };
+      for (const [field, direction] of Object.entries(fields)) {
+        if (!picked[field]) continue;
+        const trip = await Trip.findOne({ _id: picked[field], companyId, direction, isActive: true, operatingDays: day }).session(session);
+        if (!trip) throw new ApiError(400, 'This trip does not run that day');
+        // Writing the trip first makes two requests for the last seat run one after another
+        await Trip.updateOne({ _id: trip._id }, { $set: { updatedAt: new Date() } }, { session });
+        const { seats } = await Vehicle.findById(trip.vehicleId).session(session);
+        const taken = await WeeklySchedule.countDocuments({
+          companyId, studentId: { $ne: studentId }, days: { $elemMatch: { day, [field]: trip._id } },
+        }).session(session);
+        if (taken >= seats) throw new ApiError(409, 'Trip is full');
+        entry[field] = trip._id;
+      }
+      clean.push(entry);
+    }
+    const week =
+      (await WeeklySchedule.findOne({ companyId, studentId }).session(session)) ??
+      new WeeklySchedule({ companyId, studentId });
+    week.days = clean;
+    await week.save({ session });
+
+    // Pickup lists follow the week: leave unused trips, join new ones at the end
+    const used = [...new Set(clean.flatMap((d) => [d.morningTripId, d.returnTripId]).filter(Boolean).map(String))];
+    await PickupOrder.updateMany({ companyId, tripId: { $nin: used } }, { $pull: { stops: { studentId } } }, { session });
+    for (const tripId of used) {
+      const has = await PickupOrder.exists({ companyId, tripId, 'stops.studentId': studentId }).session(session);
+      if (!has) {
+        await PickupOrder.updateOne({ companyId, tripId }, { $push: { stops: { studentId, needsPosition: true } } }, { upsert: true, session });
+      }
+    }
+    await audit(req.user, 'update', week, session, { after: { days: clean } });
+  });
+  res.json({ ok: true });
+}
