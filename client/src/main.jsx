@@ -8,6 +8,7 @@ import { api } from './api.js';
 import { text } from './text.js';
 import Dashboard from './pages/admin/Dashboard.jsx';
 import Profile from './pages/student/Profile.jsx';
+import Driver from './pages/driver/Dashboard.jsx';
 import Stars from './Stars.jsx';
 import './styles.css';
 import './dark.css'; // must stay after styles.css so it can override it
@@ -60,6 +61,7 @@ function App() {
   if (user?.mustChangePassword) screen = <ChangePassword t={t} onUser={setUser} onLogout={logout} />;
   else if (user?.role === 'admin') screen = <Dashboard t={t} user={user} onLogout={logout} onExpired={() => setUser(null)} />;
   else if (user?.role === 'student') screen = <Profile t={t} user={user} onLogout={logout} onExpired={() => setUser(null)} />;
+  else if (user?.role === 'driver') screen = <Driver t={t} user={user} onLogout={logout} onExpired={() => setUser(null)} />;
   else if (user) screen = (
     <section><h2>{t.hello}</h2><p>{user.name} ({t[user.role]})</p><button className="main" onClick={logout}>{t.logout}</button></section>
   );
