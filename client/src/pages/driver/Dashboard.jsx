@@ -4,6 +4,7 @@ import { motion, MotionConfig } from 'motion/react';
 
 import {
   ArrowRight,
+  CaretDown,
   Bus,
   CalendarDots,
   ChatCircleDots,
@@ -471,6 +472,7 @@ export default function Driver({ t, user, onLogout, onExpired }) {
               />
 
               <TripSection
+                folded
                 title={t.tomorrowTrips}
                 trips={tomorrowTrips}
                 t={t}
@@ -535,6 +537,7 @@ export default function Driver({ t, user, onLogout, onExpired }) {
               />
 
               <TripSection
+                folded
                 title={t.tomorrowTrips}
                 trips={tomorrowTrips}
                 t={t}
@@ -736,232 +739,100 @@ export default function Driver({ t, user, onLogout, onExpired }) {
   );
 }
 
-function TripSection({
-  title,
-  trips,
-  t,
-  onMark,
-  onMessage,
-  busy,
-  isOnline,
-  today,
-  issueFor,
-  setIssueFor,
-  issueNote,
-  setIssueNote,
-}) {
+// Words used only by the student rows
+const WORDS = {
+  en: { call: 'Call', details: 'More details', pickFrom: 'Pick up', dropAt: 'Drop at' },
+  ur: { call: 'کال کریں', details: 'مزید معلومات', pickFrom: 'پک اپ', dropAt: 'ڈراپ' },
+};
+
+function TripSection({ title, trips, t, onMark, onMessage, busy, isOnline, today, issueFor, setIssueFor, issueNote, setIssueNote, folded }) {
+  const [shown, setShown] = useState(!folded);
+  const [open, setOpen] = useState(''); // the one student whose details are showing
+  const words = WORDS[document.documentElement.lang === 'ur' ? 'ur' : 'en'];
+  // The landmark is added only when the address does not already say it
+  const place = (address, landmark) => [address || t.notAdded, landmark && !address?.includes(landmark) && landmark].filter(Boolean).join(', ');
+
   return (
     <section className="driver-trip-section">
       <h2>
-        {title}
-
-        {trips[0] ? (
-          <small className="trip-date">
-            {' · '}
-            <bdi>{trips[0].date}</bdi>
-          </small>
-        ) : null}
+        <button className="day-toggle" aria-expanded={shown} onClick={() => setShown(!shown)}>
+          {title}
+          {trips[0] && <small><bdi>{trips[0].date}</bdi></small>}
+          <CaretDown weight="bold" />
+        </button>
       </h2>
 
-      {trips.length === 0 && (
-        <p className="driver-muted">
-          {t.noTripsInSection}
-        </p>
-      )}
+      {shown && trips.length === 0 && <p className="driver-muted">{t.noTripsInSection}</p>}
 
-      {trips.map((trip) => (
-        <article className="driver-trip" key={trip.id}>
-          <div className="trip-heading">
-            <div>
+      {shown && trips.map((trip) => {
+        const toUni = trip.direction === 'to_university';
+        return (
+          <div className="driver-trip" key={trip.id}>
+            <p className="trip-line">
               <strong>{trip.departureTime}</strong>
-
-              <span>
-                {trip.direction === 'to_university'
-                  ? t.toUniversity
-                  : t.returnHome}
-              </span>
-            </div>
-
-            <div className="trip-meta">
-              <b>
-                <Bus />
-                {trip.vehicle}
-              </b>
-
-              <small>
-                {trip.students.length} / {trip.capacity} {t.seats}
-              </small>
-            </div>
-          </div>
-
-          <div className="trip-destination">
-            <MapPin />
-
-            <span>
-              {t.endAt}:{' '}
-              <b>
-                {trip.direction === 'to_university'
-                  ? t.lahore
-                  : t.sheikhupura}
-              </b>
-            </span>
-
-            <span>
-              {t.expectedEnd}:{' '}
-              <bdi>{trip.endTime}</bdi>
-            </span>
-          </div>
-
-          {trip.students.length === 0 && (
-            <p className="driver-muted">
-              {t.noStudentsAssigned}
+              <b>{toUni ? t.toUniversity : t.returnHome}</b>
+              <span><bdi>{trip.vehicle}</bdi> · {trip.students.length}/{trip.capacity}</span>
             </p>
-          )}
 
-          <ol className="driver-stops">
-            {trip.students.map((student) => (
-              <li key={student.studentId}>
-                <span className="stop-number">
-                  {student.order}
-                </span>
+            {trip.students.length === 0 && <p className="driver-muted">{t.noStudentsAssigned}</p>}
 
-                <div className="stop-main">
-                  <div className="stop-name">
-                    <b>{student.name}</b>
-
-                    <span
-                      className={`status status-${student.status}`}
-                    >
-                      {t[student.status]}
-                    </span>
-                  </div>
-
-                  <p>
-                    <MapPin />
-                    <b>{t.pickup}:</b>{' '}
-                    {student.pickupAddress || t.notAdded}
-
-                    {student.pickupArea
-                      ? ` · ${student.pickupArea}`
-                      : ''}
-
-                    {student.pickupLandmark
-                      ? ` · ${student.pickupLandmark}`
-                      : ''}
-                  </p>
-
-                  <p>
-                    <ArrowRight />
-                    <b>{t.dropOff}:</b>{' '}
-                    {student.dropAddress || t.notAdded}
-
-                    {student.dropArea
-                      ? ` · ${student.dropArea}`
-                      : ''}
-
-                    {student.dropLandmark
-                      ? ` · ${student.dropLandmark}`
-                      : ''}
-                  </p>
-
-                  {student.contactNumber && (
-                    <a
-                      className="student-phone"
-                      href={`tel:${student.contactNumber}`}
-                    >
-                      <Phone />
-                      <bdi>{student.contactNumber}</bdi>
-                    </a>
-                  )}
-
-                  <div className="stop-actions">
-                    <button
-                      className="message-student"
-                      onClick={() =>
-                        onMessage(student.studentId, student.name)
-                      }
-                    >
-                      <ChatCircleDots />
-                      {t.message}
-                    </button>
-
-                    <select
-                      aria-label={`${t.updateStatus}: ${student.name}`}
-                      value={student.status}
-                      disabled={
-                        busy ||
-                        !isOnline ||
-                        trip.date !== today
-                      }
-                      onChange={(e) => {
-                        if (e.target.value === 'issue_reported') {
-                          setIssueFor(
-                            `${trip.id}:${student.studentId}`
-                          );
-                          return;
-                        }
-
-                        onMark(
-                          trip,
-                          student,
-                          e.target.value
-                        );
-                      }}
-                    >
-                      {STATUS.map((status) => (
-                        <option key={status} value={status}>
-                          {t[status]}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <p className="stop-status-hint">
-                    {t.statusRuleHint}
-                  </p>
-
-                  {issueFor ===
-                    `${trip.id}:${student.studentId}` && (
-                    <div className="issue-entry">
-                      <input
-                        value={issueNote}
-                        onChange={(e) =>
-                          setIssueNote(e.target.value)
-                        }
-                        maxLength="240"
-                        placeholder={t.issueNote}
-                      />
-
-                      <button
-                        disabled={busy || !issueNote.trim()}
-                        onClick={() =>
-                          onMark(
-                            trip,
-                            student,
-                            'issue_reported',
-                            issueNote
-                          )
-                        }
-                      >
-                        {t.save}
-                      </button>
-
-                      <button
-                        onClick={() => {
-                          setIssueFor(null);
-                          setIssueNote('');
-                        }}
-                      >
-                        {t.cancel}
+            <ol className="rows">
+              {trip.students.map((student) => {
+                const id = `${trip.id}:${student.studentId}`;
+                const expanded = open === id;
+                const home = toUni
+                  ? place(student.pickupAddress, student.pickupLandmark)
+                  : place(student.dropAddress, student.dropLandmark);
+                return (
+                  <li key={student.studentId}>
+                    <div className="row">
+                      <span className="stop-number">{student.order}</span>
+                      <b className="row-name">{student.name}</b>
+                      <span className="row-icons">
+                        {student.contactNumber && (
+                          <a href={`tel:${student.contactNumber}`} aria-label={`${words.call} ${student.name}`}><Phone weight="fill" /></a>
+                        )}
+                        <button aria-label={`${t.message} ${student.name}`} onClick={() => onMessage(student.studentId, student.name)}>
+                          <ChatCircleDots weight="fill" />
+                        </button>
+                      </span>
+                      <span className="row-address">{home}</span>
+                      <button className="row-more" aria-expanded={expanded} aria-label={`${words.details}: ${student.name}`} onClick={() => setOpen(expanded ? '' : id)}>
+                        <CaretDown weight="bold" />
                       </button>
                     </div>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
-        </article>
-      ))}
+
+                    {expanded && (
+                      <div className="row-details">
+                        <p><MapPin /> <b>{words.pickFrom}:</b> {place(student.pickupAddress, student.pickupLandmark)}{student.pickupArea && ` · ${student.pickupArea}`}</p>
+                        <p><ArrowRight /> <b>{words.dropAt}:</b> {place(student.dropAddress, student.dropLandmark)}{student.dropArea && ` · ${student.dropArea}`}</p>
+                        <p><Phone /> <bdi>{student.contactNumber || t.notAdded}</bdi></p>
+                        <label>{t.updateStatus}
+                          <select
+                            value={student.status}
+                            disabled={busy || !isOnline || trip.date !== today}
+                            onChange={(e) => (e.target.value === 'issue_reported' ? setIssueFor(id) : onMark(trip, student, e.target.value))}
+                          >
+                            {STATUS.map((status) => <option key={status} value={status}>{t[status]}</option>)}
+                          </select>
+                        </label>
+                        <small>{t.statusRuleHint}</small>
+                        {issueFor === id && (
+                          <div className="issue-entry">
+                            <input value={issueNote} onChange={(e) => setIssueNote(e.target.value)} maxLength="240" placeholder={t.issueNote} />
+                            <button disabled={busy || !issueNote.trim()} onClick={() => onMark(trip, student, 'issue_reported', issueNote)}>{t.save}</button>
+                            <button onClick={() => { setIssueFor(null); setIssueNote(''); }}>{t.cancel}</button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        );
+      })}
     </section>
   );
 }

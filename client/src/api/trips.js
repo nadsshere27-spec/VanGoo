@@ -10,3 +10,4 @@ export const removeRider = (id, studentId) => api(`admin/trips/${id}/riders/${st
 export const saveOrder = (id, studentIds) => api(`admin/trips/${id}/order`, { studentIds }, 'PUT');
 export const editTrip = (id, data) => api(`admin/trips/${id}`, data, 'PUT');
 export const saveSchedule = (studentId, days) => api(`admin/students/${studentId}/schedule`, { days }, 'PUT');
+export const deleteTrip = (id) => api(`admin/trips/${id}`, null, 'DELETE');

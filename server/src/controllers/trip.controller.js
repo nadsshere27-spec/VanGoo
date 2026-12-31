@@ -290,3 +290,24 @@ export async function setSchedule(req, res) {
   });
   res.json({ ok: true });
 }
+
+// Removes a trip for good: its riders lose this time; past trip records keep their own copy
+export async function deleteTrip(req, res) {
+  const trip = await findTrip(req);
+  const { companyId } = req.user;
+  const field = slot(trip.direction);
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' });
+  await mongoose.connection.transaction(async (session) => {
+    await WeeklySchedule.updateMany(
+      { companyId, [`days.${field}`]: trip._id },
+      { $unset: { [`days.$[d].${field}`]: 1 } },
+      { arrayFilters: [{ [`d.${field}`]: trip._id }], session }
+    );
+    // One-day moves onto this trip are dropped, so those students go back to their usual time
+    await ScheduleException.deleteMany({ companyId, tripId: trip._id, date: { $gte: today } }, { session });
+    await PickupOrder.deleteOne({ companyId, tripId: trip._id }, { session });
+    await audit(req.user, 'delete', trip, session);
+    await trip.deleteOne({ session });
+  });
+  res.status(204).end();
+}
