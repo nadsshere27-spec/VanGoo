@@ -59,3 +59,11 @@ export const text = {
     fail: 'وین گو سے رابطہ نہیں ہو سکا۔ کنکشن چیک کر کے دوبارہ کوشش کریں۔',
   },
 };
+
+// Pickup confirmation and the 4-hour rule
+Object.assign(text.en, { locked: 'Locked. Changes close 4 hours before the van leaves', on_time: 'Picked up on time', late: 'Picked up late', not_picked_up: 'Not picked up', askConfirm: 'Send this? You cannot change it later.', noAnswer: 'Student has not answered' });
+Object.assign(text.ur, { locked: 'بند ہے۔ وین چلنے سے 4 گھنٹے پہلے تبدیلی بند ہو جاتی ہے', on_time: 'وقت پر سوار ہوا', late: 'دیر سے سوار ہوا', not_picked_up: 'سوار نہیں ہوا', askConfirm: 'بھیج دیں؟ بعد میں بدل نہیں سکیں گے۔', noAnswer: 'طالب علم نے جواب نہیں دیا' });
+
+// Late change requests
+Object.assign(text.en, { requests: 'Requests', noRequests: 'No requests waiting', approve: 'Approve', reject: 'Reject', whyReject: 'Reason for rejecting', askAdmin: 'Ask admin', askSend: 'Send this request to the admin?', tooLate: 'Too late: the van leaves within 60 minutes', cannotApprove: 'Cannot approve: the van is full, not available, or already decided', req_pending: 'Waiting for admin', req_approved: 'Approved', req_rejected: 'Rejected', req_expired: 'Expired' });
+Object.assign(text.ur, { requests: 'درخواستیں', noRequests: 'کوئی درخواست باقی نہیں', approve: 'منظور', reject: 'مسترد', whyReject: 'مسترد کرنے کی وجہ', askAdmin: 'ایڈمن سے پوچھیں', askSend: 'یہ درخواست ایڈمن کو بھیجیں؟', tooLate: 'دیر ہو گئی: وین 60 منٹ کے اندر چلے گی', cannotApprove: 'منظور نہیں ہو سکتی: وین بھری ہے، دستیاب نہیں، یا فیصلہ ہو چکا ہے', req_pending: 'ایڈمن کا انتظار ہے', req_approved: 'منظور ہو گئی', req_rejected: 'مسترد ہو گئی', req_expired: 'وقت ختم' });

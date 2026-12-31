@@ -27,6 +27,9 @@ const schema = new mongoose.Schema(
       },
     },
     history: [change],
+    // Set only by the student
+    confirmation: { type: String, enum: ['on_time', 'late', 'not_picked_up'] },
+    confirmedAt: Date,
   },
   { timestamps: true }
 );

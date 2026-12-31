@@ -109,7 +109,8 @@ export async function dashboard(req, res) {
         departureTime: trip.departureTime, endTime: trip.endTime, vehicle: vehicle.plateNumber,
         capacity: vehicle.seats, students: students.map((student) => ({
           ...student, status: recordMap.get(student.studentId)?.status ?? 'pending',
-          note: recordMap.get(student.studentId)?.note ?? '',
+          confirmation: recordMap.get(student.studentId)?.confirmation ?? '',
+          confirmedAt: recordMap.get(student.studentId)?.confirmedAt,
         })),
       });
     }
@@ -121,46 +122,6 @@ async function ownInstance(req, instanceId) {
   const instance = await TripInstance.findOne({ _id: instanceId, companyId: req.user.companyId, driverId: req.user._id });
   if (!instance) throw new ApiError(404, 'Trip not found');
   return instance;
-}
-
-export async function updatePickup(req, res) {
-  const instance = await ownInstance(req, req.params.instanceId);
-  const { status, note = '' } = req.body ?? {};
-  if (!statuses.includes(status) || typeof note !== 'string' || note.length > 240) throw new ApiError(400, 'Choose a valid status');
-  if (status === 'issue_reported' && !note.trim()) throw new ApiError(400, 'Add a short note');
-  if (instance.date !== dateInPakistan()) throw new ApiError(403, 'Pickup status can only be updated on the trip day');
-  const now = toMinutes(timeInPakistan());
-  if (now > toMinutes(instance.endTime) + 30) throw new ApiError(403, 'The 30-minute correction window has passed');
-  const [trip, schedules, exceptions, order] = await Promise.all([
-    Trip.findOne({ _id: instance.tripId, companyId: req.user.companyId, driverId: req.user._id }).lean(),
-    WeeklySchedule.find({ companyId: req.user.companyId }).lean(),
-    ScheduleException.find({ companyId: req.user.companyId, date: instance.date }).lean(),
-    PickupOrder.findOne({ companyId: req.user.companyId, tripId: instance.tripId }).lean(),
-  ]);
-  if (!trip) throw new ApiError(404, 'Trip not found');
-  const assigned = await studentsForTrip(req.user.companyId, trip, instance.date, schedules, exceptions, order?.stops ?? []);
-  if (!assigned.some((item) => item.studentId === String(req.params.studentId))) {
-    throw new ApiError(403, 'Student is not assigned to this trip on this date');
-  }
-  const record = await PickupRecord.findOneAndUpdate(
-    { companyId: req.user.companyId, tripInstanceId: instance._id, studentId: req.params.studentId },
-    {
-      $set: { status, ...(status === 'issue_reported' ? { note: note.trim() } : { note: '' }) },
-      $push: { history: { status, changedBy: req.user._id, changedAt: new Date() } },
-      $setOnInsert: { companyId: req.user.companyId, tripInstanceId: instance._id, studentId: req.params.studentId },
-    },
-    { upsert: true, new: true, runValidators: true }
-  );
-  res.json({ item: record });
-}
-
-async function assertAssigned(req, studentId) {
-  if (!(await User.exists({ _id: studentId, companyId: req.user.companyId, role: 'student', status: 'active' }))) {
-    throw new ApiError(404, 'Student not found');
-  }
-  const tripIds = await Trip.find({ companyId: req.user.companyId, driverId: req.user._id, isActive: true }).distinct('_id');
-  const order = await PickupOrder.exists({ companyId: req.user.companyId, tripId: { $in: tripIds }, 'stops.studentId': studentId });
-  if (!order) throw new ApiError(403, 'This student is not assigned to your trips');
 }
 
 export async function listConversations(req, res) {

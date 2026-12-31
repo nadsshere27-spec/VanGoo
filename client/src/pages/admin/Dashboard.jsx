@@ -1,7 +1,7 @@
 // Admin app shell: route-line menu on the side; the address after # decides the page
 import { useEffect, useState } from 'react';
 import { motion, MotionConfig } from 'motion/react';
-import { ChatText, GraduationCap, House, Money, Path, Plus, SignOut, SteeringWheel, Student, Van, X } from '@phosphor-icons/react';
+import { ChatText, ClockCounterClockwise, GraduationCap, House, Money, Path, Plus, SignOut, SteeringWheel, Student, Van, X } from '@phosphor-icons/react';
 import Overview from './Overview.jsx';
 import Universities from './Universities.jsx';
 import Vehicles from './Vehicles.jsx';
@@ -10,6 +10,7 @@ import Students from './Students.jsx';
 import Fees from './Fees.jsx';
 import Trips from './Trips.jsx';
 import Messages from './Messages.jsx';
+import Requests from './Requests.jsx';
 import { words } from './words.js';
 import './shell.css';
 
@@ -21,6 +22,7 @@ const sections = [
   ['students', 'students', Student, Students],
   ['trips', 'trips', Path, Trips],
   ['fees', 'fees', Money, Fees],
+  ['requests', 'requests', ClockCounterClockwise, Requests],
   ['messages', 'messages', ChatText, Messages],
 ];
 

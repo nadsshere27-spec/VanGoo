@@ -174,7 +174,7 @@ export default function Driver({ t, user, onLogout, onExpired }) {
   const nextTrip =
     todayTrips.find((trip) =>
       trip.students.some(
-        (student) => student.status === 'pending'
+        (student) => !student.confirmation
       )
     ) ??
     todayTrips[0] ??
@@ -186,28 +186,6 @@ export default function Driver({ t, user, onLogout, onExpired }) {
 
   const stale = staleMinutes > 30;
   const veryStale = staleMinutes > 360;
-
-  async function markStatus(trip, student, status, note = '') {
-    setBusy(true);
-    setError('');
-
-    try {
-      await api(
-        `driver/pickups/${trip.id}/${student.studentId}`,
-        { status, note },
-        'PATCH'
-      );
-
-      await loadDashboard();
-
-      setIssueFor(null);
-      setIssueNote('');
-    } catch (err) {
-      fail(err);
-    }
-
-    setBusy(false);
-  }
 
   async function openThread(studentId, name) {
     setSelected({ studentId, name });
@@ -460,7 +438,6 @@ export default function Driver({ t, user, onLogout, onExpired }) {
                 title={t.todayTrips}
                 trips={todayTrips}
                 t={t}
-                onMark={markStatus}
                 onMessage={openThread}
                 busy={busy}
                 isOnline={isOnline}
@@ -476,7 +453,6 @@ export default function Driver({ t, user, onLogout, onExpired }) {
                 title={t.tomorrowTrips}
                 trips={tomorrowTrips}
                 t={t}
-                onMark={markStatus}
                 onMessage={openThread}
                 busy={busy}
                 isOnline={isOnline}
@@ -525,7 +501,6 @@ export default function Driver({ t, user, onLogout, onExpired }) {
                 title={t.todayTrips}
                 trips={todayTrips}
                 t={t}
-                onMark={markStatus}
                 onMessage={openThread}
                 busy={busy}
                 isOnline={isOnline}
@@ -541,7 +516,6 @@ export default function Driver({ t, user, onLogout, onExpired }) {
                 title={t.tomorrowTrips}
                 trips={tomorrowTrips}
                 t={t}
-                onMark={markStatus}
                 onMessage={openThread}
                 busy={busy}
                 isOnline={isOnline}
@@ -807,23 +781,7 @@ function TripSection({ title, trips, t, onMark, onMessage, busy, isOnline, today
                         <p><MapPin /> <b>{words.pickFrom}:</b> {place(student.pickupAddress, student.pickupLandmark)}{student.pickupArea && ` · ${student.pickupArea}`}</p>
                         <p><ArrowRight /> <b>{words.dropAt}:</b> {place(student.dropAddress, student.dropLandmark)}{student.dropArea && ` · ${student.dropArea}`}</p>
                         <p><Phone /> <bdi>{student.contactNumber || t.notAdded}</bdi></p>
-                        <label>{t.updateStatus}
-                          <select
-                            value={student.status}
-                            disabled={busy || !isOnline || trip.date !== today}
-                            onChange={(e) => (e.target.value === 'issue_reported' ? setIssueFor(id) : onMark(trip, student, e.target.value))}
-                          >
-                            {STATUS.map((status) => <option key={status} value={status}>{t[status]}</option>)}
-                          </select>
-                        </label>
-                        <small>{t.statusRuleHint}</small>
-                        {issueFor === id && (
-                          <div className="issue-entry">
-                            <input value={issueNote} onChange={(e) => setIssueNote(e.target.value)} maxLength="240" placeholder={t.issueNote} />
-                            <button disabled={busy || !issueNote.trim()} onClick={() => onMark(trip, student, 'issue_reported', issueNote)}>{t.save}</button>
-                            <button onClick={() => { setIssueFor(null); setIssueNote(''); }}>{t.cancel}</button>
-                          </div>
-                        )}
+                        <p><b>{t[student.confirmation || 'noAnswer']}</b></p>
                       </div>
                     )}
                   </li>

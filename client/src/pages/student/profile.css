@@ -101,3 +101,8 @@ body:has(.me) header { padding: 20px 24px; }
   .view > :not(.next, .skeleton) { margin-inline: 4px; }
   .next { padding-inline: 16px; }
 }
+
+.ride .confirm { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+.ride { flex-wrap: wrap; }
+.confirm button { min-height: 44px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 12px; background: transparent; color: var(--ink); font: inherit; font-weight: 800; }
+.confirm button[aria-pressed='true'] { background: #87D9B5; border-color: #87D9B5; color: #0F2A31; }

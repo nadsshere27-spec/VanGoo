@@ -10,6 +10,8 @@ import Trip from '../models/Trip.js';
 import University from '../models/University.js';
 import Vehicle from '../models/Vehicle.js';
 
+import { decide, listRequests } from '../controllers/request.controller.js';
+
 const router = Router();
 
 router.route('/universities').get(list(University)).post(create(University, ['name', 'address']));
@@ -37,6 +39,8 @@ router.post('/trips/:id/riders', addRider);
 router.delete('/trips/:id/riders/:studentId', removeRider);
 router.put('/trips/:id/order', saveOrder);
 
+router.get('/requests', listRequests);
+router.patch('/requests/:id', decide);
 router.get('/messages', listMessages);
 router.patch('/messages/:id', closeMessage);
 

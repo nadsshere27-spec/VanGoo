@@ -8,8 +8,9 @@ const shift = (date, days) => new Date(Date.parse(date) + days * 864e5).toISOStr
 export const weekday = (date) => new Date(date).getUTCDay();
 export const nextDates = (count) => Array.from({ length: count }, (_, i) => shift(now().slice(0, 10), i));
 
-// Open until the cutoff on the evening before; exactly at the cutoff is already late
-export const isOpen = (date, cutoff) => now().slice(0, 16) < `${shift(date, -1)} ${cutoff}`;
+// Open until 4 hours before departure (Pakistan is UTC+5); exactly at the cutoff is already late
+export const departsAt = (date, time) => Date.parse(`${date}T${time}:00+05:00`);
+export const isOpen = (date, time) => Date.now() < departsAt(date, time) - 4 * 36e5;
 
 // Seats taken on one date: weekly riders still coming, plus one-day joiners
 export async function takenOn(trip, date, session = null) {

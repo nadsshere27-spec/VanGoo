@@ -13,7 +13,7 @@ export function useSchedule(onExpired) {
 
   function fail(err) {
     if (err.status === 401) return onExpired();
-    setError(err.status === 409 ? 'slotTaken' : err.status === 403 ? 'locked' : 'fail');
+    setError(err.status === 409 ? 'slotTaken' : err.status === 403 ? 'locked' : err.status === 429 ? 'waitReply' : err.status === 422 ? 'tooLate' : 'fail');
   }
   const load = () => api('student/trips').then(setData).catch(fail);
   useEffect(() => { load(); }, []);
@@ -74,7 +74,7 @@ export function Week({ t, schedule: { data, error, send, find } }) {
       </div>
       <AnimatePresence mode="wait">
         <motion.div key={chosen.date} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.18 }}>
-          {!chosen.open && <p className="lock"><LockSimple weight="fill" /> {t.locked} <bdi>{data.cutoff}</bdi></p>}
+          {chosen.rides.some((r) => !r.open) && <p className="lock"><LockSimple weight="fill" /> {t.locked}</p>}
           {chosen.rides.map((r) => {
             const trip = find(r.tripId);
             const options = items.filter((i) => i.direction === r.direction && i.days.includes(chosen.day) && i.id !== r.tripId);
@@ -86,13 +86,29 @@ export function Week({ t, schedule: { data, error, send, find } }) {
                   <b>{t[r.direction]}: {trip ? <bdi>{trip.time}</bdi> : t.noRide}</b>
                   <small>{trip && <>{trip.driver} · <bdi>{trip.plate}</bdi></>} {r.changed && <em>{t.changed}</em>}</small>
                 </div>
-                {chosen.open && (
+                {r.open && (
                   <select value="" aria-label={t.change} onChange={(e) => send('student/days', { date: chosen.date, direction: r.direction, choice: e.target.value })}>
                     <option value="" disabled>{t.change}</option>
                     {trip && <option value="none">{t.noRide}</option>}
                     {r.changed && <option value="usual">{t.usual}</option>}
                     {options.map((i) => <option key={i.id} value={i.id}>{i.time} · {i.driver} · {i.plate}</option>)}
                   </select>
+                )}
+                {r.request && <em className="asked">{t[`req_${r.request.status}`]}{r.request.reason && `: ${r.request.reason}`}</em>}
+                {!r.open && r.request?.status !== 'pending' && (
+                  <select value="" aria-label={t.askAdmin} onChange={(e) => confirm(t.askSend) && send('student/requests', { date: chosen.date, direction: r.direction, choice: e.target.value })}>
+                    <option value="" disabled>{t.askAdmin}</option>
+                    {trip && <option value="none">{t.noRide}</option>}
+                    {options.map((i) => <option key={i.id} value={i.id}>{i.time} · {i.driver} · {i.plate}</option>)}
+                  </select>
+                )}
+                {chosen.date === days[0].date && trip && (
+                  <div className="confirm">
+                    {['on_time', 'late', 'not_picked_up'].map((c) => (
+                      <button key={c} aria-pressed={r.confirmation === c} disabled={!!r.confirmation}
+                        onClick={() => confirm(t.askConfirm) && send('student/confirm', { direction: r.direction, choice: c })}>{t[c]}</button>
+                    ))}
+                  </div>
                 )}
               </div>
             );
