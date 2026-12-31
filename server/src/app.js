@@ -1,5 +1,6 @@
 // Express setup: security, parsing, routes and error handling
 import express from 'express';
+import { fileURLToPath } from 'node:url';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
@@ -20,6 +21,8 @@ app.use(express.json({ limit: '2mb' }));
 app.use(cookieParser());
 app.use('/api', protect);
 app.use('/api', routes);
+// The live site serves the built frontend from the same address as the API
+if (env.isProduction) app.use(express.static(fileURLToPath(new URL('../../client/dist', import.meta.url))));
 app.use(errorHandler); // must stay last
 
 export default app;

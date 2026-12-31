@@ -1,6 +1,9 @@
 // Loads .env and stops early if a required value is missing
 import 'dotenv/config';
 
+// Render provides the site's own address, used when CLIENT_URL is not set
+process.env.CLIENT_URL ||= process.env.RENDER_EXTERNAL_URL || '';
+
 for (const key of ['MONGO_URI', 'JWT_SECRET']) {
   if (!process.env[key]) {
     console.error(`Missing ${key} in server/.env`);
