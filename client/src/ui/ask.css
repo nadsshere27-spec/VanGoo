@@ -1,0 +1,14 @@
+.ask, .edit-shade { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / .5); }
+.ask form, .edit-shade form { width: min(100%, 420px); max-height: 90dvh; overflow-y: auto; margin: 0; padding: 24px; display: grid; gap: 16px; text-align: start; background: var(--cream); color: var(--ink); border-radius: 24px; }
+.ask h2, .edit-shade h2 { margin: 0; font-size: 1.15rem; }
+.ask form > div, .edit-shade .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ask button, .edit-shade button { min-height: 48px; border: 2px solid var(--ink); border-radius: 12px; background: var(--cream); color: var(--ink); font-weight: 800; box-shadow: 0 4px 0 var(--ink); }
+.ask button.yes, .edit-shade button.yes { background: #FFC2D4; color: #0F2A31; border-color: #D98AA3; box-shadow: 0 4px 0 #D98AA3; }
+@media (max-width: 700px) {
+  .ask, .edit-shade { place-items: end center; padding: 0; }
+  .ask form, .edit-shade form { width: 100%; border-radius: 24px 24px 0 0; padding-bottom: 32px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ask form, .edit-shade form { animation: rise-sheet .22s ease-out; }
+}
+@keyframes rise-sheet { from { opacity: 0; translate: 0 40px; } }

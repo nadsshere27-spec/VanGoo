@@ -1,4 +1,5 @@
 // Admin screen: make trips, put students on them and drag the pickup order
+import { ask } from '../../ui/ask.jsx';
 import { useEffect, useState } from 'react';
 import { motion, Reorder } from 'motion/react';
 import { ArrowDown, ArrowUp, DotsSixVertical, Path, Plus, X } from '@phosphor-icons/react';
@@ -136,7 +137,7 @@ export default function Trips({ t, onExpired }) {
                 </button>
                 <button className="link" onClick={() => run(() => trips.setTripActive(x._id, !x.isActive))}>{x.isActive ? t.active : t.inactive}</button>
                 <button className="link" aria-expanded={editing === x._id} onClick={() => setEditing(editing === x._id ? '' : x._id)}>{t.editTrip}</button>
-                <button className="link" onClick={() => confirm(`${x.departureTime} - ${t.askDeleteTrip} ${riders(x)}`) && run(() => trips.deleteTrip(x._id))}>{t.remove}</button>
+                <button className="link" onClick={async () => (await ask(`${x.departureTime} - ${t.askDeleteTrip} ${riders(x)}`)) && run(() => trips.deleteTrip(x._id))}>{t.remove}</button>
                 {editing === x._id && (
                   <form className="trip-edit" onSubmit={(e) => change(e, x._id)}>
                     <label>{t.departs}<input name="departureTime" type="time" defaultValue={x.departureTime} required /></label>

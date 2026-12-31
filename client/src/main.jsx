@@ -1,4 +1,5 @@
 // App shell: language, horn setting and which screen is shown
+import { ask } from './ui/ask.jsx';
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { SpeakerHigh, SpeakerSlash, Sun, Moon } from '@phosphor-icons/react';
@@ -51,7 +52,8 @@ function App() {
   useEffect(() => { api('auth/me').then((d) => setUser(d.user)).catch(() => {}); }, []);
 
   async function logout() {
-    try { await api('auth/logout', null, 'POST'); } catch (err) { if (err.status !== 401) return alert(t.fail); }
+    if (!(await ask(`${t.logout}?`))) return;
+    try { await api('auth/logout', null, 'POST'); } catch (err) { if (err.status !== 401) return ask(t.fail); }
     clearList(); // no student details stay on a shared phone
     location.hash = ''; // the next login starts at the home page
     setUser(null);
@@ -63,6 +65,12 @@ function App() {
     const next = theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
     save('theme', next);
+  }
+
+  function goHome() {
+    location.hash = '';
+    if (!user) setRole(null);
+    scrollTo({ top: 0 });
   }
 
   let screen;
@@ -91,7 +99,8 @@ function App() {
         </div>
       )}
       <header>
-        <b dir="ltr">Van<i>G</i>oo</b>
+        {/* The logo goes to the home page */}
+        <b dir="ltr" role="button" tabIndex="0" onClick={goHome} onKeyDown={(e) => e.key === 'Enter' && goHome()}>Van<i>G</i>oo</b>
         <div>
           <button className="pill" onClick={() => setMuted(!muted)} aria-label={muted ? t.unmute : t.mute}>
             {muted ? <SpeakerSlash /> : <SpeakerHigh />}

@@ -1,4 +1,5 @@
 // Late change requests: approve, or reject with a reason
+import { ask } from '../../ui/ask.jsx';
 import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
 
@@ -10,8 +11,9 @@ export default function Requests({ t, onExpired }) {
   useEffect(() => { load(); }, []);
 
   async function decide(id, approve) {
-    const reason = approve ? '' : prompt(t.whyReject);
-    if (reason === null) return; // cancelled
+    const answer = await ask(approve ? `${t.approve}?` : t.whyReject, { reason: !approve });
+    if (answer === false) return; // cancelled
+    const reason = approve ? '' : answer;
     setError('');
     await api(`admin/requests/${id}`, { approve, reason }, 'PATCH').catch(fail);
     load();
@@ -31,7 +33,7 @@ export default function Requests({ t, onExpired }) {
               {r.type === 'university' && `${t.newUni}: ${r.newUniversityId?.name}`}
               {r.type === 'schedule' && <><bdi>{r.date}</bdi> · {t[r.direction]} · {r.requestedTripId ? <bdi>{r.requestedTripId.departureTime}</bdi> : t.noRide}</>}
             </span>
-            <span>
+            <span className="acts">
               <button className="link" onClick={() => decide(r._id, true)}>{t.approve}</button>
               <button className="link" onClick={() => decide(r._id, false)}>{t.reject}</button>
             </span>

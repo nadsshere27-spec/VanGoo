@@ -1,0 +1,40 @@
+/* App-style rows for the admin list pages. Spacing steps: 8, 12, 16, 24 */
+.page:is([data-page='universities'], [data-page='vehicles'], [data-page='drivers'], [data-page='students'], [data-page='requests'], [data-page='messages'], [data-page='audit']) {
+  section { width: 100%; margin: 0; }
+  h2 { margin: 16px 0 8px; }
+  .list { margin: 8px 0 0; padding: 0; border: 0; box-shadow: none; }
+  .list li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; column-gap: 16px; row-gap: 4px; align-content: center; min-height: 84px; padding: 16px 8px; border-bottom: 1px solid rgb(128 128 128 / .3); overflow-wrap: anywhere; }
+  .list li > svg { grid-column: 1; grid-row: 1 / span 3; align-self: center; box-sizing: border-box; width: 48px; height: 48px; padding: 11px; border-radius: 16px; background: rgb(22 65 74 / .1); color: var(--ink); }
+  .list li > :is(b, span, small) { grid-column: 2; }
+  .list li > :is(.actions, .acts, button) { grid-column: 3; grid-row: 1 / span 3; align-self: center; justify-self: end; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+  .list li :is(.actions button, .acts button), .list li > button { min-height: 40px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 12px; background: var(--cream); color: var(--ink); font-weight: 700; text-decoration: none; box-shadow: 0 4px 0 var(--ink); }
+}
+/* Pages without a row icon start the text at the edge */
+.page:is([data-page='requests'], [data-page='messages'], [data-page='audit']) .list li { grid-template-columns: minmax(0, 1fr) auto; }
+.page:is([data-page='requests'], [data-page='messages'], [data-page='audit']) .list li > :is(b, span, small) { grid-column: 1; }
+.page:is([data-page='requests'], [data-page='messages'], [data-page='audit']) .list li > :is(.acts, button) { grid-column: 2; }
+.page[data-page='messages'] .list li > span { justify-self: start; padding: 8px 14px; border-radius: 4px 14px 14px 14px; background: rgb(22 65 74 / .1); }
+.page .list li[hidden] { display: none !important; }
+
+/* Every button sinks when pressed */
+button:not(:disabled) { transition: translate .15s cubic-bezier(.3, 2, .5, 1), box-shadow .15s; }
+button:not(:disabled):active { translate: 0 4px; box-shadow: 0 0 0 transparent !important; }
+header b[role='button'] { cursor: pointer; }
+
+@media (max-width: 700px) {
+  .page { padding-inline: 16px; }
+  .page .list li > :is(.actions, .acts, button) { grid-column: 1 / -1 !important; grid-row: auto !important; justify-self: stretch !important; margin-top: 8px !important; padding-bottom: 4px; }
+  .page .list li :is(.actions button, .acts button) { flex: 1; }
+}
+
+/* Students have a second button (Schedule) and a panel that opens under the row */
+.page[data-page='students'] .list li { grid-template-columns: 48px minmax(0, 1fr) auto auto; }
+.page.page[data-page='students'] .list li > button { grid-column: 4; }
+@media (max-width: 1000px) { .page.page[data-page='students'] .list li > button { grid-column: 1 / -1; grid-row: auto; } }
+.page .list li > :not(svg, b, span, small, button, .actions) { grid-column: 1 / -1; }
+@media (max-width: 1000px) {
+  .page[data-page] .list li > :is(.actions, .acts, button) { grid-column: 1 / -1; grid-row: auto; justify-self: start; margin-top: 8px; padding-bottom: 4px; }
+}
+
+/* Button words sit in the middle */
+.page .list li button { display: inline-flex; align-items: center; justify-content: center; text-align: center; }

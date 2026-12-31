@@ -1,4 +1,5 @@
 // The student's rides: next ride, the 7 days with one-day changes, and the weekly van
+import { ask } from '../../ui/ask.jsx';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, ArrowRight, LockSimple, Van } from '@phosphor-icons/react';
@@ -96,7 +97,7 @@ export function Week({ t, schedule: { data, error, send, find } }) {
                 )}
                 {r.request && <em className="asked">{t[`req_${r.request.status}`]}{r.request.reason && `: ${r.request.reason}`}</em>}
                 {!r.open && r.request?.status !== 'pending' && (
-                  <select value="" aria-label={t.askAdmin} onChange={(e) => confirm(t.askSend) && send('student/requests', { date: chosen.date, direction: r.direction, choice: e.target.value })}>
+                  <select value="" aria-label={t.askAdmin} onChange={async (e) => { const choice = e.target.value; if (await ask(t.askSend)) send('student/requests', { date: chosen.date, direction: r.direction, choice }); }}>
                     <option value="" disabled>{t.askAdmin}</option>
                     {trip && <option value="none">{t.noRide}</option>}
                     {options.map((i) => <option key={i.id} value={i.id}>{i.time} · {i.driver} · {i.plate}</option>)}
@@ -106,7 +107,7 @@ export function Week({ t, schedule: { data, error, send, find } }) {
                   <div className="confirm">
                     {['on_time', 'late', 'not_picked_up'].map((c) => (
                       <button key={c} aria-pressed={r.confirmation === c} disabled={!!r.confirmation}
-                        onClick={() => confirm(t.askConfirm) && send('student/confirm', { direction: r.direction, choice: c })}>{t[c]}</button>
+                        onClick={async () => (await ask(t.askConfirm)) && send('student/confirm', { direction: r.direction, choice: c })}>{t[c]}</button>
                     ))}
                   </div>
                 )}
@@ -140,7 +141,7 @@ export function MyVan({ t, schedule: { data, error, send } }) {
             </div>
             {open && free.map((i, n) => (
               <motion.button key={i.id} className="option" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: n * 0.06 }}
-                onClick={async () => confirm(t.askWeekly) && (await send(`student/trips/${i.id}/join`, {})) && setChanging('')}>
+                onClick={async () => (await ask(t.askWeekly)) && (await send(`student/trips/${i.id}/join`, {})) && setChanging('')}>
                 <bdi>{i.time}</bdi> <b>{i.driver}</b> <bdi>{i.plate}</bdi> <span>{i.left} {t.seatsLeft}</span>
               </motion.button>
             ))}

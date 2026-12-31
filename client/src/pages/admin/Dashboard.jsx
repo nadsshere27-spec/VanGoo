@@ -12,6 +12,7 @@ import Trips from './Trips.jsx';
 import Messages from './Messages.jsx';
 import Requests from './Requests.jsx';
 import AuditLog from './AuditLog.jsx';
+import './app.css';
 import { words } from './words.js';
 
 const sections = [
@@ -63,7 +64,7 @@ export default function Dashboard({ t: base, user, onLogout, onExpired }) {
           ))}
           <button onClick={onLogout}><SignOut /> <b>{t.logout}</b></button>
         </nav>
-        <motion.div key={path} className="page" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
+        <motion.div key={path} className="page" data-page={path} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
           {path && (
             <div className="tools">
               <input type="search" placeholder={t.search} aria-label={t.search} onInput={search} />

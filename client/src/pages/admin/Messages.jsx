@@ -1,4 +1,5 @@
 // Admin screen: messages sent by students
+import { ask } from '../../ui/ask.jsx';
 import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
 
@@ -14,7 +15,7 @@ export default function Messages({ t, onExpired }) {
       {items?.map((m) => (
         <li key={m._id}>
           <b>{m.studentId?.name}</b> <span>{m.message}</span>
-          <button className="link" onClick={() => api(`admin/messages/${m._id}`, {}, 'PATCH').then(load).catch(fail)}>{t.done}</button>
+          <button className="link" onClick={async () => (await ask(`${t.done}?`)) && api(`admin/messages/${m._id}`, {}, 'PATCH').then(load).catch(fail)}>{t.done}</button>
         </li>
       ))}
     </ul>
