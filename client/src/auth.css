@@ -1,6 +1,56 @@
 /* Login and password pages */
-.auth { width: min(92vw, 440px); margin: 16px auto 40px; }
-.auth form { width: 100%; margin: 0; padding: 24px; border: 2px solid var(--ink); border-radius: 28px; background: var(--cream); }
+.auth { width: min(92vw, 420px); margin: auto; padding: 34px 0 24px; }
+/* The card floats: pale surface, a yellow edge and a deep soft shadow */
+.auth form { position: relative; width: 100%; margin: 0; padding: 40px 28px 16px; gap: 12px; border: 1px solid rgb(15 42 49 / .12); border-top: 6px solid #F4B72B; border-radius: 24px; background: #FFFDF8; box-shadow: 0 2px 4px rgb(15 42 49 / .08), 0 12px 24px rgb(15 42 49 / .12), 0 32px 64px rgb(15 42 49 / .18); }
+.auth h2 { margin: 0; text-align: center; }
+.auth p { margin: 0; text-align: center; font-size: .9rem; }
+.auth .error { text-align: start; }
+.badge { position: absolute; top: -36px; left: calc(50% - 32px); width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: #0F2A31; color: #F4B72B; font-size: 2rem; border: 4px solid #FFFDF8; box-shadow: 0 8px 16px rgb(15 42 49 / .25); }
+[data-theme='dark'] .auth form { background: #123740; }
+[data-theme='dark'] .badge { border-color: #123740; }
+
+/* Scenery stays behind the page and never takes a tap */
+.scenery { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.scenery > * { position: absolute; }
+.sun { top: 14%; right: 12%; width: 90px; height: 90px; border-radius: 50%; background: #FBE7BC; }
+.cloud { width: 120px; height: 30px; border-radius: 30px; background: #FCEFD0; }
+.cloud::before { content: ''; position: absolute; left: 26px; bottom: 8px; width: 56px; height: 46px; border-radius: 50%; background: inherit; }
+.cloud:nth-of-type(2) { top: 20%; left: 8%; }
+.cloud:nth-of-type(3) { top: 38%; right: 22%; scale: .7; }
+.cloud:nth-of-type(4) { top: 13%; left: 34%; scale: .5; }
+.path { inset: 0; width: 100%; height: 100%; fill: none; stroke: rgb(15 42 49 / .22); }
+.path path { stroke-width: 3; stroke-dasharray: 10 12; vector-effect: non-scaling-stroke; }
+.stop { display: grid; justify-items: center; gap: 4px; font-size: 1rem; translate: -50% -50%; }
+.stop svg { width: 56px; height: 56px; padding: 12px; border-radius: 50%; background: #FFFDF8; color: #0F2A31; box-shadow: 0 8px 20px rgb(15 42 49 / .14); }
+.from { left: 12%; top: 62%; }
+.to { left: 88%; top: 40%; }
+.far, .near { left: 0; right: 0; height: 170px; }
+.far { bottom: 110px; opacity: .45; scale: -1 1; }
+.near { bottom: 56px; height: 130px; }
+.scenery .skyline { position: static; display: flex; justify-content: center; height: 100%; margin: 0; }
+.scenery .skyline svg { display: block; flex: none; width: 520px; height: 100%; }
+.lane { left: 0; right: 0; bottom: 0; height: 56px; background: #0F2A31; }
+.lane::after { content: ''; position: absolute; left: 0; right: 0; top: 26px; height: 5px; background: repeating-linear-gradient(90deg, #F4B72B 0 24px, transparent 24px 42px); }
+.drive { bottom: 26px; left: 8%; width: 104px; }
+[data-theme='dark'] .sun { background: #FFF0BF; box-shadow: 0 0 40px #FFE08A66; width: 64px; height: 64px; }
+[data-theme='dark'] .cloud { background: #16414A; }
+[data-theme='dark'] .path { stroke: rgb(135 217 181 / .35); }
+[data-theme='dark'] .stop svg { background: #16414A; color: #F4B72B; }
+[data-theme='dark'] .lane { background: #16414A; }
+
+/* Phones: the card needs the width, so the route labels step aside */
+@media (max-width: 700px) {
+  .path, .stop { display: none; }
+  .sun { top: 11%; right: 6%; width: 56px; height: 56px; }
+}
+/* Low screens (zoomed laptops): a tighter card */
+@media (max-height: 720px) {
+  .auth { padding-block: 30px 10px; }
+  .auth form { padding-top: 30px; gap: 8px; }
+  .auth input:not([type='checkbox']) { padding: 8px 12px; }
+  .auth .main { padding: 10px; }
+  .auth .link { padding: 2px; }
+}
 .auth input:not([type='checkbox']) { transition: box-shadow .25s; }
 .auth input:focus { box-shadow: 0 0 0 4px rgb(244 183 43 / .5); }
 [data-theme='dark'] .auth :is(form, input) { border: 1.5px solid rgb(255 214 102 / .75); box-shadow: 0 0 12px rgb(255 201 74 / .45); }
@@ -14,12 +64,14 @@
 .sky i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #FFF6E4; box-shadow: 0 0 6px #FFE29A; }
 
 @media (prefers-reduced-motion: no-preference) {
+  .drive { animation: drive 22s linear infinite; }
+  .cloud { animation: float 9s ease-in-out infinite alternate; }
   .sky div { transition: translate .8s ease-out; }
   .sky div:nth-child(1) { translate: calc(var(--x, 0) * 6px) calc(var(--y, 0) * 6px); }
   .sky div:nth-child(2) { translate: calc(var(--x, 0) * 14px) calc(var(--y, 0) * 14px); }
   .sky div:nth-child(3) { translate: calc(var(--x, 0) * 24px) calc(var(--y, 0) * 24px); }
   /* Form parts rise in one after another; a wrong entry gives a short shake */
-  .auth form > * { animation: rise .45s backwards; }
+  .auth form > :not(.badge) { animation: rise .45s backwards; }
   .auth form > :nth-child(2) { animation-delay: .07s; }
   .auth form > :nth-child(3) { animation-delay: .14s; }
   .auth form > :nth-child(n+4) { animation-delay: .21s; }
@@ -29,3 +81,5 @@
 }
 @keyframes rise { from { opacity: 0; translate: 0 14px; } }
 @keyframes shake { 25% { translate: -7px 0; } 75% { translate: 7px 0; } }
+@keyframes drive { from { left: -120px; } to { left: 100%; } }
+@keyframes float { to { translate: 26px 0; } }

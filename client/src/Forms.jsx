@@ -1,9 +1,13 @@
 // Login and first password change
 import { useState } from 'react';
+import { GraduationCap, SteeringWheel, ShieldCheck, LockKey } from '@phosphor-icons/react';
+import LoginScene from './LoginScene.jsx';
 import { api } from './api.js';
 import './auth.css';
 
-function AuthForm({ title, fields, button, t, send, errorFor, children }) {
+const badges = { student: GraduationCap, driver: SteeringWheel, admin: ShieldCheck };
+
+function AuthForm({ Badge, title, fields, button, t, send, errorFor, children }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
@@ -22,7 +26,9 @@ function AuthForm({ title, fields, button, t, send, errorFor, children }) {
 
   return (
     <div className="auth">
+    <LoginScene t={t} />
     <form onSubmit={submit}>
+      <span className="badge"><Badge weight="duotone" aria-hidden="true" /></span>
       <h2>{title}</h2>
       {fields.map(([name, label, auto]) => (
         <label key={name}>{label}
@@ -41,7 +47,7 @@ function AuthForm({ title, fields, button, t, send, errorFor, children }) {
 }
 
 export const Login = ({ t, role, onUser, onBack }) => (
-  <AuthForm t={t} title={`${t[role]}: ${t.login}`} button={t.login} errorFor={{ 400: 'bad', 401: 'bad' }}
+  <AuthForm t={t} Badge={badges[role]} title={`${t[role]}: ${t.login}`} button={t.login} errorFor={{ 400: 'bad', 401: 'bad' }}
     fields={[['username', t.username, 'username'], ['password', t.password, 'current-password']]}
     send={async (data) => onUser((await api('auth/login', data)).user)}>
     <p>{t.forgot}</p>
@@ -50,7 +56,7 @@ export const Login = ({ t, role, onUser, onBack }) => (
 );
 
 export const ChangePassword = ({ t, onUser, onLogout }) => (
-  <AuthForm t={t} title={t.newPassword} button={t.save} errorFor={{ 400: 'badChange' }}
+  <AuthForm t={t} Badge={LockKey} title={t.newPassword} button={t.save} errorFor={{ 400: 'badChange' }}
     fields={[['currentPassword', t.current, 'current-password'], ['newPassword', t.next, 'new-password']]}
     send={async (data) => onUser((await api('auth/change-password', data)).user)}>
     <button type="button" className="link" onClick={onLogout}>{t.logout}</button>
