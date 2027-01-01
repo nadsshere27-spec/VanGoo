@@ -31,7 +31,7 @@ header b[role='button'] { cursor: pointer; }
 .page[data-page='students'] .list li { grid-template-columns: 48px minmax(0, 1fr) auto auto; }
 .page.page[data-page='students'] .list li > button { grid-column: 4; }
 @media (max-width: 1000px) { .page.page[data-page='students'] .list li > button { grid-column: 1 / -1; grid-row: auto; } }
-.page .list li > :not(svg, b, span, small, button, .actions) { grid-column: 1 / -1; }
+.page .list li > :not(svg, b, span, small, button, .actions, [class^='fx-']) { grid-column: 1 / -1; }
 @media (max-width: 1000px) {
   .page[data-page] .list li > :is(.actions, .acts, button) { grid-column: 1 / -1; grid-row: auto; justify-self: start; margin-top: 8px; padding-bottom: 4px; }
 }
