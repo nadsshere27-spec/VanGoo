@@ -1,26 +1,35 @@
-/* The front page on phones; desktop keeps its own look */
-.way, .skyline, .van svg.van-tall, .asphalt { display: none; }
-h1 mark { background: none; color: inherit; }
+/* Front page scene: shared pieces first, then phone and desktop arrangements */
+.van svg.van-tall { display: none; }
+main:has(.road) h1 mark { background: linear-gradient(transparent 62%, #F4B72B 62%); color: inherit; }
+[data-theme='dark'] main:has(.road) h1 mark { background: none; color: #F4B72B; }
+
+/* The scene fills the rest of the screen and the road reaches the bottom */
+main:has(.road) .road { position: relative; flex: 1; display: flex; flex-direction: column; margin: 0; padding: 0; background: none; border: 0; }
+
+.way { display: flex; align-items: center; gap: 10px; font-size: .9rem; font-weight: 700; }
+.way i { width: 12px; height: 12px; border-radius: 50%; background: #E94A82; }
+.way i ~ i { border-radius: 3px; background: #87D9B5; border: 2px solid var(--ink); }
+.way hr { flex: 1; margin: 0; border: 0; border-top: 3px dashed #16414A; opacity: .35; }
+[data-theme='dark'] .way hr { border-color: #87D9B5; opacity: .5; }
+
+.skyline { fill: #FBE7BC; }
+[data-theme='dark'] .skyline { fill: #16414A; }
+
+.asphalt { display: flex; flex-direction: column; align-items: center; gap: 24px; background: #0F2A31; color: #FFF6E4; }
+.asphalt::before { content: ''; align-self: stretch; height: 8px; background: repeating-linear-gradient(90deg, #F4B72B 0 28px, transparent 28px 46px); }
+[data-theme='dark'] .asphalt { background: #16414A; }
 
 @media (max-width: 700px) {
   main:has(.road) h1 { margin: 12px 24px 0; text-align: start; font-size: clamp(2rem, 11vw, 2.75rem); line-height: 1.12; letter-spacing: -1px; }
   main:has(.road) h1:lang(ur) { font-size: 2rem; line-height: 2; letter-spacing: 0; }
-  main:has(.road) h1 mark { background: linear-gradient(transparent 62%, #F4B72B 62%); }
-  [data-theme='dark'] main:has(.road) h1 mark { background: none; color: #F4B72B; }
   main:has(.road) > p { display: none; } /* the hint is written on the road instead */
 
-  /* The scene fills the rest of the screen */
-  main:has(.road) .road { flex: 1; display: flex; flex-direction: column; margin: 0; padding: 0; background: none; border: 0; }
-
-  .way { display: flex; align-items: center; gap: 10px; margin: 16px 24px 0; font-size: .9rem; font-weight: 700; }
-  .way i { width: 12px; height: 12px; border-radius: 50%; background: #E94A82; }
-  .way i ~ i { border-radius: 3px; background: #87D9B5; border: 2px solid var(--ink); }
-  .way hr { flex: 1; margin: 0; border: 0; border-top: 3px dashed #16414A; opacity: .35; }
-  [data-theme='dark'] .way hr { border-color: #87D9B5; opacity: .5; }
+  .way { margin: 16px 24px 0; }
 
   /* Buildings rise behind the van roof */
-  .skyline { display: block; width: 100%; margin: auto 0 -22vw; fill: #FBE7BC; }
-  [data-theme='dark'] .skyline { fill: #16414A; }
+  .skyline { margin: auto 0 -22vw; }
+  .skyline svg { display: block; width: 100%; }
+  .skyline svg ~ svg { display: none; }
 
   main:has(.road) .van { width: 100%; z-index: 1; }
   .van svg.van-wide { display: none; }
@@ -33,10 +42,8 @@ h1 mark { background: none; color: inherit; }
   .van .window:nth-of-type(3) { inset-inline-start: 56.4% !important; }
   .van .window svg { width: clamp(34px, 11vw, 42px); }
 
-  .asphalt { display: flex; flex-direction: column; align-items: center; gap: 24px; min-height: 130px; margin-top: -24px; padding-top: 44px; background: #0F2A31; color: #FFF6E4; }
-  .asphalt::before { content: ''; align-self: stretch; height: 8px; background: repeating-linear-gradient(90deg, #F4B72B 0 28px, transparent 28px 46px); }
+  .asphalt { min-height: 130px; margin-top: -24px; padding-top: 44px; }
   .asphalt p { margin: 0 16px; font-weight: 700; }
-  [data-theme='dark'] .asphalt { background: #16414A; }
 }
 
 /* Short phones: everything stays on one screen */
@@ -49,4 +56,14 @@ h1 mark { background: none; color: inherit; }
 
 @media (max-width: 700px) and (max-height: 600px) {
   .asphalt { min-height: 62px; padding-top: 26px; gap: 6px; }
+}
+
+/* Desktop: same layout as before, with the route line, skyline and full road */
+@media (min-width: 701px) {
+  .way { width: min(380px, 80%); margin: 6px auto 0; }
+  .skyline { position: absolute; inset: auto 0 76px; display: flex; justify-content: center; overflow: hidden; }
+  .skyline svg { flex: none; width: 520px; height: 200px; }
+  main:has(.road) .van { position: relative; z-index: 1; margin: auto auto 0; }
+  .asphalt { min-height: 106px; margin-top: -30px; justify-content: center; }
+  .asphalt p { display: none; } /* desktop keeps the hint under the headline */
 }

@@ -33,16 +33,10 @@ export default function Van({ t, rtl, muted, onPick }) {
             <rect x="218" y="156" width="285" height="20" fill="#FFC2D4" />
             <path d="M200 170H540Q556 171 566 184L616 256Q626 270 626 285V322Q626 336 610 336H198Q182 336 182 320V188Q182 170 200 170Z" fill={yellow} />
             <path d="M555 194L601 262H555Z" fill={mint} />
-            <path d="M182 284H626V310H182Z" fill={pink} />
+            <path d="M182 288H626V301H182Z" fill={cream} />
             <path d="M182 310H626V323H182Z" fill={mint} />
             {Array.from({ length: 15 }, (_, i) => (
               <path key={i} d={`M${198 + i * 24} 172a12 11 0 0 0 24 0Z`} strokeWidth="2" fill={[pink, mint, cream][i % 3]} />
-            ))}
-            {Array.from({ length: 8 }, (_, i) => (
-              <g key={i} transform={`translate(${214 + i * 45} 287)`}>
-                <path d="M0 -10L14 0L0 10L-14 0Z" fill="#F4B72B" />
-                {i < 7 && <circle cx="22.5" r="4.5" fill="#FFF6E4" stroke="none" />}
-              </g>
             ))}
           </g>
           {[273, 531].map((x) => (
