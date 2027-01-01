@@ -20,6 +20,7 @@ import { clearList } from './offline.js';
 import './styles.css';
 import './chatbox.css';
 import './dark.css'; // must stay after styles.css so it can override it
+import './welcome-phone.css';
 
 // Saved choices are optional, so storage errors are ignored
 const load = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
@@ -84,7 +85,7 @@ function App() {
   else if (role) screen = <Login t={t} role={role} onUser={setUser} onBack={() => setRole(null)} />;
   else screen = (
     <>
-      <h1>{t.tagline}</h1>
+      <h1>{t.tagline.split(t.mark)[0]}<mark>{t.mark}</mark>{t.tagline.split(t.mark)[1]}</h1>
       <p>{t.tap}</p>
       <Van t={t} rtl={lang === 'ur'} muted={muted} onPick={setRole} />
     </>
